@@ -1,0 +1,451 @@
+:root {
+    --primary-green: #10b981;
+    --neon-green: #22c55e;
+    --dark-green: #059669;
+    --bg-dark: #090d0b;
+    --card-bg: #111915;
+    --border-color: #1f3328;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Montserrat', sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+.container {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Navbar */
+.navbar {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border-color);
+    background: rgba(9, 13, 11, 0.85);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    color: var(--neon-green);
+}
+
+.nav-link {
+    background: transparent;
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 8px 18px;
+    border: 1px solid var(--primary-green);
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.nav-link:hover {
+    background: var(--primary-green);
+    color: #05110a;
+}
+
+/* Hero Section */
+.hero {
+    position: relative;
+    padding: 90px 0 70px;
+    text-align: center;
+}
+
+.hero-glow {
+    position: absolute;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 480px;
+    height: 480px;
+    background: radial-gradient(circle, rgba(34, 197, 94, 0.22) 0%, rgba(9, 13, 11, 0) 70%);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.badge {
+    display: inline-block;
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--neon-green);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.hero h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    letter-spacing: -1px;
+}
+
+.hero h1 span {
+    color: var(--neon-green);
+    text-shadow: 0 0 30px rgba(34, 197, 94, 0.35);
+}
+
+.hero > .hero-content > p {
+    max-width: 620px;
+    margin: 0 auto 30px;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+}
+
+/* Taymer (Countdown) */
+.timer-wrapper {
+    margin: 0 auto 36px;
+    max-width: 520px;
+    background: rgba(17, 25, 21, 0.9);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 20px 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.timer-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.time-box {
+    background: #0a100d;
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    border-radius: 14px;
+    padding: 14px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.time-box span {
+    font-size: clamp(1.5rem, 4vw, 2.1rem);
+    font-weight: 900;
+    color: var(--neon-green);
+    line-height: 1.1;
+    text-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+}
+
+.time-box small {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+}
+
+/* Tugma (Button) */
+.btn-primary {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--neon-green), var(--dark-green));
+    color: #04130a;
+    font-weight: 800;
+    font-size: 1.05rem;
+    padding: 16px 38px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(34, 197, 94, 0.3);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(34, 197, 94, 0.5);
+}
+
+/* 3 ta karta bo'limi */
+.info-section {
+    padding: 50px 0 90px;
+}
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 28px;
+}
+
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 36px 28px;
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    border-color: var(--neon-green);
+    box-shadow: 0 12px 30px rgba(16, 185, 129, 0.12);
+}
+
+.card-icon {
+    width: 56px;
+    height: 56px;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.25);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.7rem;
+    margin-bottom: 22px;
+}
+
+.card h3 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: var(--text-main);
+}
+
+.card-highlight {
+    color: var(--neon-green);
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+}
+
+.card-desc {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+/* CTA Banner */
+.cta-banner {
+    padding-bottom: 80px;
+}
+
+.cta-box {
+    background: linear-gradient(135deg, #11241a 0%, #0b1610 100%);
+    border: 1px solid var(--primary-green);
+    border-radius: 24px;
+    padding: 45px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.cta-box h2 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.cta-box p {
+    color: var(--text-muted);
+}
+
+/* Modal (Ro'yxatdan o'tish oynasi) */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 9, 6, 0.85);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-box {
+    background: var(--card-bg);
+    border: 1px solid var(--primary-green);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 460px;
+    padding: 36px 32px;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(34, 197, 94, 0.15);
+    transform: translateY(20px);
+    transition: transform 0.3s ease;
+}
+
+.modal-overlay.active .modal-box {
+    transform: translateY(0);
+}
+
+.close-btn {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.close-btn:hover {
+    color: var(--neon-green);
+}
+
+.modal-box h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.modal-subtitle {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+}
+
+.input-group {
+    margin-bottom: 16px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text-main);
+}
+
+.input-group input {
+    width: 100%;
+    padding: 13px 16px;
+    background: #0a100d;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.input-group input:focus {
+    border-color: var(--neon-green);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
+}
+
+.submit-btn {
+    width: 100%;
+    margin-top: 8px;
+    text-align: center;
+}
+
+/* Muvaffaqiyat xabari */
+.success-message {
+    display: none;
+    text-align: center;
+    padding: 20px 0 10px;
+}
+
+.success-message.show {
+    display: block;
+}
+
+.success-icon {
+    font-size: 3rem;
+    margin-bottom: 12px;
+}
+
+.success-message h3 {
+    color: var(--neon-green);
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+}
+
+.success-message p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+/* Footer */
+footer {
+    border-top: 1px solid var(--border-color);
+    padding: 28px 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+/* Mobil moslashuvchanlik */
+@media (max-width: 768px) {
+    .hero {
+        padding: 70px 0 50px;
+    }
+
+    .timer-wrapper {
+        padding: 16px;
+    }
+
+    .countdown {
+        gap: 8px;
+    }
+
+    .cta-box {
+        text-align: center;
+        justify-content: center;
+        padding: 35px 24px;
+    }
+
+    .modal-box {
+        padding: 28px 22px;
+    }
+}

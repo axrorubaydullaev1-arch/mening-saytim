@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Do'xtirlarga seans — Navbatingizni kutmang!</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">Navbatingizni <span>kutmang!</span></a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html">Asosiy</a></li>
+          <li><a href="seans.html" class="active">Bosh Sahifa (Seans)</a></li>
+          <li><a href="yangiliklar.html">Yangiliklar</a></li>
+          <li><a href="aloqa.html">Aloqa</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1>Do'xtirlarga seans band qilish</h1>
+        <p>Mutaxassisni tanlang va o'zingizga mos keladigan qabul vaqtini belgilang.</p>
+      </div>
+    </section>
+
+    <section class="section-padding">
+      <div class="container">
+        <h2 class="section-title">Mavjud shifokorlar</h2>
+        <div class="grid-3">
+          <div class="card doctor-card">
+            <span class="badge">Terapevt</span>
+            <h3>Dr. Alisher Karimov</h3>
+            <p class="doctor-exp">Tajriba: 12 yil | 204-xona</p>
+            <p>Umumiy tekshiruv, shamollash va ichki kasalliklar diagnostikasi.</p>
+            <div class="slots">
+              <span>09:30</span>
+              <span>11:00</span>
+              <span>14:30</span>
+            </div>
+          </div>
+
+          <div class="card doctor-card">
+            <span class="badge">Kardiolog</span>
+            <h3>Dr. Malika Tursunova</h3>
+            <p class="doctor-exp">Tajriba: 9 yil | 108-xona</p>
+            <p>Yurak-qon tomir tizimi tekshiruvi, EKG va maslahat.</p>
+            <div class="slots">
+              <span>10:00</span>
+              <span>13:00</span>
+              <span>16:00</span>
+            </div>
+          </div>
+
+          <div class="card doctor-card">
+            <span class="badge">Nevropatolog</span>
+            <h3>Dr. Sardor Rahimov</h3>
+            <p class="doctor-exp">Tajriba: 15 yil | 302-xona</p>
+            <p>Asab tizimi kasalliklari, bosh og'rig'i va umurtqa muammolari.</p>
+            <div class="slots">
+              <span>09:00</span>
+              <span>12:30</span>
+              <span>15:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-wrapper">
+          <h2 class="section-title">Onlayn navbat olish</h2>
+          <form class="booking-form" action="#" method="post">
+            <div class="form-group">
+              <label for="fullname">Ism va familiyangiz</label>
+              <input type="text" id="fullname" name="fullname" placeholder="Masalan: Jasur Aliyev" required>
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Telefon raqamingiz</label>
+              <input type="tel" id="phone" name="phone" placeholder="+998 90 123 45 67" required>
+            </div>
+
+            <div class="form-group">
+              <label for="doctor">Shifokorni tanlang</label>
+              <select id="doctor" name="doctor" required>
+                <option value="">-- Shifokorni tanlang --</option>
+                <option value="terapevt">Dr. Alisher Karimov (Terapevt)</option>
+                <option value="kardiolog">Dr. Malika Tursunova (Kardiolog)</option>
+                <option value="nevropatolog">Dr. Sardor Rahimov (Nevropatolog)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="date">Sana</label>
+                <input type="date" id="date" name="date" required>
+              </div>
+              <div class="form-group">
+                <label for="time">Seans vaqti</label>
+                <input type="time" id="time" name="time" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Navbatni tasdiqlash</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>&copy; 2026 «Navbatingizni kutmang!» — Barcha huquqlar himoyalangan.</p>
+      <div class="footer-links">
+        <a href="index.html">Asosiy</a>
+        <a href="seans.html">Do'xtirlarga seans</a>
+        <a href="yangiliklar.html">Yangiliklar</a>
+        <a href="aloqa.html">Aloqa</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

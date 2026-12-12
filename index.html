@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Prompt Ustasi — Sayt Yaratish Uchun Prompt Konstruktori</title>
+  <!-- Load Tailwind CSS for responsive utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font for crisp modern typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom subtle animations and clean scrollbars */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in-up {
+      animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom color input reset for crisp swatches */
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: 0.5rem;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+  <!-- Decorative subtle background glow -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+    <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[900px] h-[420px] rounded-full bg-indigo-500/10 dark:bg-indigo-500/15 blur-3xl"></div>
+    <div class="absolute bottom-0 right-0 w-[520px] h-[420px] rounded-full bg-cyan-400/10 dark:bg-cyan-500/10 blur-3xl"></div>
+  </div>
+
+  <!-- Top Navigation & Controls -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/80 dark:bg-slate-950/80 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 shrink-0">
+          <!-- Sparkles / Wand SVG icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <h1 id="ui-brand-title" class="font-bold text-base sm:text-lg tracking-tight truncate">AI Prompt Ustasi</h1>
+            <span id="ui-badge-beta" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+              Uzbek Prompt Builder
+            </span>
+          </div>
+          <p id="ui-brand-subtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate">
+            Sayt g'oyasini aniq va kuchli AI promptga aylantiring
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Language Selector & Theme Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- UI Language Switcher -->
+        <div class="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800" role="group" aria-label="UI Language">
+          <button type="button" data-lang="uz" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+            UZ
+          </button>
+          <button type="button" data-lang="ru" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+            RU
+          </button>
+          <button type="button" data-lang="en" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+            EN
+          </button>
+        </div>
+
+        <!-- Theme Toggle Button -->
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          aria-label="Toggle theme"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 transition-all cursor-pointer"
+        >
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Progress Bar -->
+    <div class="w-full h-1.5 bg-slate-200/70 dark:bg-slate-800/70 overflow-hidden">
+      <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 transition-all duration-500 ease-out" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Top Utility Bar: Progress Summary & Quick Actions -->
+    <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+      <div class="flex items-center gap-4">
+        <div class="relative w-14 h-14 rounded-2xl bg-indigo-500/10 dark:bg-indigo-500/15 border border-indigo-500/20 flex flex-col items-center justify-center shrink-0">
+          <span id="progress-percent-text" class="text-sm sm:text-base font-extrabold text-indigo-600 dark:text-indigo-400 leading-none">0%</span>
+          <span id="progress-ratio-text" class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-1">0/20</span>
+        </div>
+        <div>
+          <h2 id="ui-progress-title" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+            Sayt spetsifikatsiyasi to'ldirilish darajasi
+          </h2>
+          <p id="ui-progress-desc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Batafsil savollarga javob bering — AI maslahatchi kamchiliklarni ko'rsatadi va mukammal prompt yig'adi.
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          id="smart-defaults-btn"
+          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-500/15 dark:hover:bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 border border-cyan-200/80 dark:border-cyan-500/30 transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span id="ui-btn-defaults">Aqlli standartlarni qo'llash</span>
+        </button>
+
+        <button
+          type="button"
+          id="fill-sample-btn"
+          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/30 transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+          <span id="ui-btn-sample">Namuna bilan to'ldirish</span>
+        </button>
+
+        <button
+          type="button"
+          id="reset-form-btn"
+          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span id="ui-btn-reset">Qayta tozalash</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 12-Column Responsive Grid: Left = Guided Wizard (7 cols), Right = AI Coach & Prompt Output (5 cols) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- LEFT COLUMN: Step-by-step Guided Builder -->
+      <div class="lg:col-span-7 space-y-5">
+        <!-- Step Navigation Pills -->
+        <div class="p-2 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-x-auto">
+          <div id="step-tabs" class="flex items-center gap-1.5 min-w-max">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Step Cards Container -->
+        <form id="wizard-form" onsubmit="event.preventDefault(); generatePrompt();" class="space-y-5">
+          <!-- STEP 1: Brend va Identifikatsiya -->
+          <section data-step="1" class="wizard-step p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm animate-fade-in-up">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400" id="ui-step1-label">1-KATEGORIYA • BREND VA IDENTIFIKATSIYA</span>
+                <h3 class="text-lg sm:text-xl font-bold mt-0.5" id="ui-step1-title">Sayt nomi, shiori, missiyasi va auditoriyasi</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">1 / 5</span>
+            </div>
+
+            <div class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Site Name -->
+                <div>
+                  <label for="site-name" class="block text-sm font-semibold mb-1.5" id="ui-lbl-site-name">
+                    1.1. Sayt nomi
+                  </label>
+                  <input
+                    type="text"
+                    id="site-name"
+                    placeholder="Masalan: Registon Coffee, Fayzli Market, Azizbek.dev..."
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-sm"
+                  />
+                </div>
+
+                <!-- Tagline / Slogan -->
+                <div>
+                  <label for="brand-tagline" class="block text-sm font-semibold mb-1.5" id="ui-lbl-tagline">
+                    1.2. Shior / Tagline (Slogan)
+                  </label>
+                  <input
+                    type="text"
+                    id="brand-tagline"
+                    placeholder="Masalan: Har bir qultumda haqiqiy ilhom..."
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-sm"
+                  />
+                </div>
+              </div>
+
+              <!-- Site Type / Purpose Chips -->
+              <div>
+                <label class="block text-sm font-semibold mb-2" id="ui-lbl-site-type">
+                  1.3. Sayt turi va asosiy vazifasi
+                </label>
+                <div id="site-type-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+
+              <!-- Brand Story & Mission -->
+              <div>
+                <label for="brand-story" class="block text-sm font-semibold mb-1.5" id="ui-lbl-story">
+                  1.4. Brend tarixi, missiyasi va asosiy g'oya
+                </label>
+                <textarea
+                  id="brand-story"
+                  rows="2"
+                  placeholder="Masalan: Mahalliy hunarmandlar va foydalanuvchilar uchun qulay, shaffof va tezkor platforma yaratish."
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-sm"
+                ></textarea>
+              </div>
+
+              <!-- Target Audience, Age & Vibe + Brand Personality -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="target-audience" class="block text-sm font-semibold mb-1.5" id="ui-lbl-audience">
+                    1.5. Maqsadli auditoriya (yosh va muhit)
+                  </label>
+                  <input
+                    type="text"
+                    id="target-audience"
+                    placeholder="Masalan: 18-35 yoshdagi startapchilar va dizaynerlar..."
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label for="brand-personality" class="block text-sm font-semibold mb-1.5" id="ui-lbl-personality">
+                    1.6. Brend xarakteri / shaxsiyati
+                  </label>
+                  <input
+                    type="text"
+                    id="brand-personality"
+                    placeholder="Masalan: Jasur, samimiy, innovatsion, ishonchli..."
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- STEP 2: Vizual Uslub, Ranglar Palitrasi, Tipografiya va Effektlar -->
+          <section data-step="2" class="wizard-step p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm animate-fade-in-up">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400" id="ui-step2-label">2-KATEGORIYA • VIZUAL USLUB VA RANGLAR</span>
+                <h3 class="text-lg sm:text-xl font-bold mt-0.5" id="ui-step2-title">Dizayn uslubi, ranglar, shrift va vizual effektlar</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">2 / 5</span>
+            </div>
+
+            <div class="space-y-5">
+              <!-- Design Style Selector -->
+              <div>
+                <label class="block text-sm font-semibold mb-2" id="ui-lbl-style">
+                  2.1. Umumiy dizayn uslubi
+                </label>
+                <div id="design-style-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+
+              <!-- Theme Mode Preference -->
+              <div>
+                <label class="block text-sm font-semibold mb-2" id="ui-lbl-theme-mode">
+                  2.2. Afzal rejim (Dark / Light / Ikki rejimli)
+                </label>
+                <div id="theme-mode-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+
+              <!-- Color Palette Presets -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="block text-sm font-semibold" id="ui-lbl-palette">
+                    2.3. Tayyor rang palitralari
+                  </label>
+                  <span class="text-xs text-slate-500 dark:text-slate-400" id="ui-palette-hint">Bosib tanlang yoki HEX ni o'zgartiring</span>
+                </div>
+                <div id="color-palette-presets" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+
+              <!-- Custom Hex Color Pickers -->
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3" id="ui-custom-colors-title">
+                  2.4. Asosiy, urg'u va fon ranglari (HEX)
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <!-- Primary Color -->
+                  <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <input type="color" id="color-primary" value="#4f46e5" class="w-10 h-10 rounded-lg shrink-0" />
+                    <div class="min-w-0">
+                      <label for="color-primary" class="block text-xs font-semibold truncate" id="ui-color-primary">Asosiy rang</label>
+                      <span id="color-primary-hex" class="text-xs font-mono text-slate-500 dark:text-slate-400">#4F46E5</span>
+                    </div>
+                  </div>
+
+                  <!-- Accent Color -->
+                  <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <input type="color" id="color-accent" value="#06b6d4" class="w-10 h-10 rounded-lg shrink-0" />
+                    <div class="min-w-0">
+                      <label for="color-accent" class="block text-xs font-semibold truncate" id="ui-color-accent">Urg'u (Accent)</label>
+                      <span id="color-accent-hex" class="text-xs font-mono text-slate-500 dark:text-slate-400">#06B6D4</span>
+                    </div>
+                  </div>
+
+                  <!-- Background Color -->
+                  <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <input type="color" id="color-bg" value="#0f172a" class="w-10 h-10 rounded-lg shrink-0" />
+                    <div class="min-w-0">
+                      <label for="color-bg" class="block text-xs font-semibold truncate" id="ui-color-bg">Fon rangi</label>
+                      <span id="color-bg-hex" class="text-xs font-mono text-slate-500 dark:text-slate-400">#0F172A</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Live Mini Preview Strip -->
+                <div id="live-color-preview" class="mt-3 p-3 rounded-xl flex items-center justify-between gap-3 transition-colors duration-300 border border-white/10" style="background-color: #0f172a; color: #f8fafc;">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="preview-dot" class="w-3 h-3 rounded-full shrink-0" style="background-color: #4f46e5;"></span>
+                    <span id="preview-brand-label" class="text-xs font-semibold truncate">Sayt ko'rinishi namunasi</span>
+                  </div>
+                  <span id="preview-cta-pill" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-white shrink-0" style="background-color: #06b6d4;">
+                    Batafsil
+                  </span>
+                </div>
+              </div>
+
+              <!-- Typography & Visual Effects -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="typography-feel" class="block text-sm font-semibold mb-1.5" id="ui-lbl-typography">
+                    2.5. Tipografiya / Shrift uslubi
+                  </label>
+                  <input
+                    type="text"
+                    id="typography-feel"
+                    placeholder="Masalan: Zamonaviy sans-serif (Inter/Plus Jakarta) + katta sarlavhalar..."
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label for="visual-effects" class="block text-sm font-semibold mb-1.5" id="ui-lbl-effects">
+                    2.6. Vizual effektlar va harakatlar
+                  </label>
+                  <input
+                    type="text"
+                    id="visual-effects"
+                    placeholder="Masalan: Yumshoq gradient glow, hover ko'tarilish, blur effektlar..."
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- STEP 3: Sahifa Tuzilmasi, Hero, Navigatsiya va Bo'limlar -->
+          <section data-step="3" class="wizard-step p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm animate-fade-in-up">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400" id="ui-step3-label">3-KATEGORIYA • SAHIFA TUZILMASI VA BO'LIMLAR</span>
+                <h3 class="text-lg sm:text-xl font-bold mt-0.5" id="ui-step3-title">Hero, navigatsiya, asosiy bo'limlar va sahifa formati</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">3 / 5</span>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Page Format (Single-page vs Multi-page) -->
+              <div>
+                <label class="block text-sm font-semibold mb-2" id="ui-lbl-page-format">
+                  3.1. Sayt formati (Single-page landing yoki Multi-page)
+                </label>
+                <div id="page-format-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+
+              <!-- Hero Style & CTA -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="hero-style" class="block text-sm font-semibold mb-1.5" id="ui-lbl-hero">
+                    3.2. Hero (Bosh ekran) uslubi va mazmuni
+                  </label>
+                  <input
+                    type="text"
+                    id="hero-style"
+                    placeholder="Masalan: Markazda kuchli sarlavha + o'ngda interaktiv karta/vizual..."
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label for="nav-layout" class="block text-sm font-semibold mb-1.5" id="ui-lbl-nav">
+                    3.3. Navigatsiya menyusi va bandlari
+                  </label>
+                  <input
+                    type="text"
+                    id="nav-layout"
+                    placeholder="Masalan: Sticky navbar — Afzalliklar, Katalog, Narxlar, FAQ + CTA tugma..."
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-sm"
+                  />
+                </div>
+              </div>
+
+              <!-- Core Sections Chips -->
+              <div>
+                <label class="block text-sm font-semibold mb-2" id="ui-lbl-sections">
+                  3.4. Asosiy bo'limlar va sahifalar
+                </label>
+                <div id="sections-chips" class="flex flex-wrap gap-2">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+
+              <!-- Custom Section Input -->
+              <div>
+                <label for="custom-section-input" class="block text-sm font-semibold mb-1.5" id="ui-lbl-custom-section">
+                  3.5. Qo'shimcha maxsus bo'lim qo'shish
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    id="custom-section-input"
+                    placeholder="Masalan: Narx kalkulyatori, Savol-javob (FAQ), Hamkorlar..."
+                    class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-sm"
+                  />
+                  <button
+                    type="button"
+                    id="add-custom-section-btn"
+                    class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-all cursor-pointer shrink-0"
+                  >
+                    <span id="ui-btn-add-section">+ Qo'shish</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- STEP 4: Interaktiv Funksiyalar va Ma'lumotlarni Saqlash -->
+          <section data-step="4" class="wizard-step p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm animate-fade-in-up">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400" id="ui-step4-label">4-KATEGORIYA • INTERAKTIV FUNKSIYALAR</span>
+                <h3 class="text-lg sm:text-xl font-bold mt-0.5" id="ui-step4-title">Qidiruv, savatcha, formalar, animatsiya va ma'lumotlar</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">4 / 5</span>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Feature Chips -->
+              <div>
+                <label class="block text-sm font-semibold mb-2" id="ui-lbl-features">
+                  4.1. Kerakli interaktiv funksiyalar va imkoniyatlar
+                </label>
+                <div id="features-chips" class="flex flex-wrap gap-2">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+
+              <!-- Data Storage & Mock Data Preferences -->
+              <div>
+                <label for="data-storage-pref" class="block text-sm font-semibold mb-1.5" id="ui-lbl-data-storage">
+                  4.2. Ma'lumotlarni saqlash va test ma'lumotlar (localStorage / mock data)
+                </label>
+                <input
+                  type="text"
+                  id="data-storage-pref"
+                  placeholder="Masalan: localStorage da savatcha va tanlanganlarni saqlash + tayyor namuna ma'lumotlar..."
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-sm"
+                />
+              </div>
+            </div>
+          </section>
+
+          <!-- STEP 5: Kontent, Media va Texnik Talablar -->
+          <section data-step="5" class="wizard-step p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm animate-fade-in-up">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400" id="ui-step5-label">5-KATEGORIYA • KONTENT, MEDIA VA TEXNIK TALABLAR</span>
+                <h3 class="text-lg sm:text-xl font-bold mt-0.5" id="ui-step5-title">Sayt tili, matn ohangi, media uslubi va texnik stek</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">5 / 5</span>
+            </div>
+
+            <div class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Target Site Language -->
+                <div>
+                  <label for="target-site-lang" class="block text-sm font-semibold mb-1.5" id="ui-lbl-target-lang">
+                    5.1. Yaratiladigan sayt tili
+                  </label>
+                  <input
+                    type="text"
+                    id="target-site-lang"
+                    placeholder="Masalan: O'zbekcha (tabiiy, ravon), yoki O'zbek + Ingliz..."
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-sm"
+                  />
+                </div>
+
+                <!-- Copy Tone -->
+                <div>
+                  <label for="copy-tone" class="block text-sm font-semibold mb-1.5" id="ui-lbl-copy-tone">
+                    5.2. Matnlar ohangi (Copywriting tone)
+                  </label>
+                  <input
+                    type="text"
+                    id="copy-tone"
+                    placeholder="Masalan: Do'stona, jasur, professional, ilhomlantiruvchi..."
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-sm"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Image & Illustration Style -->
+                <div>
+                  <label for="media-style" class="block text-sm font-semibold mb-1.5" id="ui-lbl-media">
+                    5.3. Rasm / Illyustratsiya / Ikonka uslubi
+                  </label>
+                  <input
+                    type="text"
+                    id="media-style"
+                    placeholder="Masalan: Toza SVG ikonkalar, 3D vizuallar yoki real fotosuratlar..."
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-sm"
+                  />
+                </div>
+
+                <!-- Tech Stack Choice -->
+                <div>
+                  <label class="block text-sm font-semibold mb-1.5" id="ui-lbl-tech-stack">
+                    5.4. Texnik stek / platforma
+                  </label>
+                  <div id="tech-stack-grid" class="grid grid-cols-1 gap-2">
+                    <!-- Populated via JS -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Technical Constraints Chips -->
+              <div>
+                <label class="block text-sm font-semibold mb-2" id="ui-lbl-constraints">
+                  5.5. Texnik cheklovlar va sifat talablari
+                </label>
+                <div id="constraints-chips" class="flex flex-wrap gap-2">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+
+              <!-- Extra Notes -->
+              <div>
+                <label for="extra-notes" class="block text-sm font-semibold mb-1.5" id="ui-lbl-extra">
+                  5.6. Qo'shimcha maxsus talablar yoki eslatmalar
+                </label>
+                <textarea
+                  id="extra-notes"
+                  rows="3"
+                  placeholder="Masalan: Bitta HTML faylda bo'lsin, alert() ishlatilmasin, barcha tugmalar ishlasin..."
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-sm"
+                ></textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- Primary Generate Prompt CTA Button -->
+          <div class="pt-1">
+            <button
+              type="submit"
+              id="generate-prompt-btn"
+              class="w-full py-4 px-6 rounded-2xl font-bold text-base text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-600 hover:from-indigo-500 hover:via-violet-500 hover:to-cyan-500 shadow-xl shadow-indigo-500/25 hover:shadow-indigo-500/40 active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span id="ui-btn-generate">Tayyor Prompt Yaratish</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- RIGHT COLUMN: Live AI Coach Panel & Generated Prompt Output -->
+      <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
+        <!-- AI Coach Panel (Conversational Assistant Bubble + Quick Suggestion) -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+          <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-indigo-600 flex items-center justify-center text-white shrink-0 shadow-md">
+              <!-- Robot / AI Assistant icon -->
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h3 id="ui-advisor-title" class="text-sm font-bold text-slate-900 dark:text-white">
+                  AI Maslahatchi (Coach)
+                </h3>
+                <span id="advisor-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                  Boshlanish
+                </span>
+              </div>
+              <p id="advisor-message" class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                Salom! Men sizga saytingizni chuqur va aniq tasvirlashga yordam beraman. Avval sayt nomi, shiori va turini belgilang.
+              </p>
+
+              <!-- Smart Next-Question Coaching Box -->
+              <div id="coach-next-question" class="mt-3 p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-500/10 border border-indigo-200/70 dark:border-indigo-500/20 text-xs text-indigo-900 dark:text-indigo-200">
+                <!-- Populated dynamically -->
+              </div>
+
+              <!-- Missing Fields Hint Chips -->
+              <div id="missing-hints-container" class="mt-3 flex flex-wrap gap-1.5">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generated Prompt Output Card -->
+        <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 id="ui-output-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                Tayyor AI Prompt
+              </h3>
+              <p id="ui-output-subtitle" class="text-xs text-slate-500 dark:text-slate-400">
+                Istalgan AI modelga (ChatGPT, Gemini, Claude) nusxalab qo'ying
+              </p>
+            </div>
+
+            <!-- Prompt Output Language Selector -->
+            <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" title="Prompt tili">
+              <button type="button" data-prompt-lang="uz" class="prompt-lang-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+                UZ Prompt
+              </button>
+              <button type="button" data-prompt-lang="en" class="prompt-lang-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+                EN
+              </button>
+              <button type="button" data-prompt-lang="ru" class="prompt-lang-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+                RU
+              </button>
+            </div>
+          </div>
+
+          <!-- Prompt Sections Breakdown Summary -->
+          <div id="prompt-breakdown-bar" class="mb-3 flex flex-wrap gap-1.5 text-[11px]">
+            <!-- Populated dynamically when generated -->
+          </div>
+
+          <!-- Editable Prompt Textarea -->
+          <div class="relative">
+            <textarea
+              id="prompt-output"
+              rows="16"
+              placeholder="Chap tomondagi savollarga javob bering va 'Tayyor Prompt Yaratish' tugmasini bosing..."
+              class="w-full p-4 rounded-xl font-mono text-xs sm:text-sm leading-relaxed bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all resize-y"
+            ></textarea>
+          </div>
+
+          <!-- Copy & Status Bar -->
+          <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div id="status-banner" class="text-xs font-medium text-slate-500 dark:text-slate-400 min-h-[20px] flex items-center gap-1.5">
+              <!-- Feedback message appears here instead of alert() -->
+            </div>
+
+            <button
+              type="button"
+              id="copy-prompt-btn"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white shadow-sm transition-all cursor-pointer"
+            >
+              <svg id="icon-copy" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <svg id="icon-check" class="w-4 h-4 hidden text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span id="ui-btn-copy">Nusxa olish</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * AI Prompt Ustasi Application Logic (Expanded Multi-Question Builder)
+     * Organized into:
+     * 1. Localization & Rich Catalog Data
+     * 2. State + localStorage Persistence
+     * 3. Rendering & UI Synchronization
+     * 4. Live AI Coach & Completion Tracking
+     * 5. Structured Prompt Generator, Breakdown & Clipboard
+     */
+
+    const STORAGE_KEY = "ai_prompt_ustasi_state_v2";
+    const THEME_KEY = "ai_prompt_ustasi_theme";
+
+    // =========================================================================
+    // 1. LOCALIZATION & CATALOG DATA
+    // =========================================================================
+    const UI_STRINGS = {
+      uz: {
+        brandTitle: "AI Prompt Ustasi",
+        badgeBeta: "20+ Savolli Konstruktor",
+        brandSubtitle: "Sayt g'oyasini batafsil savollar orqali kuchli AI promptga aylantiring",
+        progressTitle: "Sayt spetsifikatsiyasi to'ldirilish darajasi",
+        progressDesc: "Batafsil savollarga javob bering — AI maslahatchi kamchiliklarni ko'rsatadi va mukammal prompt yig'adi.",
+        btnDefaults: "Aqlli standartlarni qo'llash",
+        btnSample: "Namuna bilan to'ldirish",
+        btnReset: "Qayta tozalash",
+        step1Label: "1-KATEGORIYA • BREND VA IDENTIFIKATSIYA",
+        step1Title: "Sayt nomi, shiori, missiyasi va auditoriyasi",
+        lblSiteName: "1.1. Sayt nomi",
+        siteNamePlaceholder: "Masalan: Registon Coffee, Fayzli Market, Azizbek.dev...",
+        lblTagline: "1.2. Shior / Tagline (Slogan)",
+        taglinePlaceholder: "Masalan: Har bir qultumda haqiqiy ilhom...",
+        lblSiteType: "1.3. Sayt turi va asosiy vazifasi",
+        lblStory: "1.4. Brend tarixi, missiyasi va asosiy g'oya",
+        storyPlaceholder: "Masalan: Mahalliy hunarmandlar va foydalanuvchilar uchun qulay, shaffof platforma...",
+        lblAudience: "1.5. Maqsadli auditoriya (yosh va muhit)",
+        audiencePlaceholder: "Masalan: 18-35 yoshdagi startapchilar, dizaynerlar, talabalar...",
+        lblPersonality: "1.6. Brend xarakteri / shaxsiyati",
+        personalityPlaceholder: "Masalan: Jasur, samimiy, innovatsion, ishonchli...",
+        step2Label: "2-KATEGORIYA • VIZUAL USLUB VA RANGLAR",
+        step2Title: "Dizayn uslubi, ranglar, shrift va vizual effektlar",
+        lblStyle: "2.1. Umumiy dizayn uslubi",
+        lblThemeMode: "2.2. Afzal rejim (Dark / Light / Ikki rejimli)",
+        lblPalette: "2.3. Tayyor rang palitralari",
+        paletteHint: "Bosib tanlang yoki HEX ni o'zgartiring",
+        customColorsTitle: "2.4. Asosiy, urg'u va fon ranglari (HEX)",
+        colorPrimary: "Asosiy rang",
+        colorAccent: "Urg'u (Accent)",
+        colorBg: "Fon rangi",
+        previewBrand: "Sayt ko'rinishi namunasi",
+        previewCta: "Batafsil",
+        lblTypography: "2.5. Tipografiya / Shrift uslubi",
+        typographyPlaceholder: "Masalan: Zamonaviy sans-serif + aniq ierarxiya...",
+        lblEffects: "2.6. Vizual effektlar va harakatlar",
+        effectsPlaceholder: "Masalan: Yumshoq gradient glow, hover ko'tarilish, blur...",
+        step3Label: "3-KATEGORIYA • SAHIFA TUZILMASI VA BO'LIMLAR",
+        step3Title: "Hero, navigatsiya, asosiy bo'limlar va sahifa formati",
+        lblPageFormat: "3.1. Sayt formati (Single-page yoki Multi-page)",
+        lblHero: "3.2. Hero (Bosh ekran) uslubi va mazmuni",
+        heroPlaceholder: "Masalan: Markaziy kuchli sarlavha + CTA + vizual karta...",
+        lblNav: "3.3. Navigatsiya menyusi va bandlari",
+        navPlaceholder: "Masalan: Sticky navbar — Imkoniyatlar, Katalog, Narxlar, FAQ...",
+        lblSections: "3.4. Asosiy bo'limlar va sahifalar",
+        lblCustomSection: "3.5. Qo'shimcha maxsus bo'lim qo'shish",
+        customSectionPlaceholder: "Masalan: Narx kalkulyatori, Savol-javob (FAQ), Hamkorlar...",
+        btnAddSection: "+ Qo'shish",
+        step4Label: "4-KATEGORIYA • INTERAKTIV FUNKSIYALAR",
+        step4Title: "Qidiruv, savatcha, formalar, animatsiya va ma'lumotlar",
+        lblFeatures: "4.1. Kerakli interaktiv funksiyalar va imkoniyatlar",
+        lblDataStorage: "4.2. Ma'lumotlarni saqlash va test ma'lumotlar (localStorage / mock data)",
+        dataStoragePlaceholder: "Masalan: localStorage da savatcha va filtr holatini saqlash + namuna ma'lumotlar...",
+        step5Label: "5-KATEGORIYA • KONTENT, MEDIA VA TEXNIK TALABLAR",
+        step5Title: "Sayt tili, matn ohangi, media uslubi va texnik stek",
+        lblTargetLang: "5.1. Yaratiladigan sayt tili",
+        targetLangPlaceholder: "Masalan: O'zbekcha (tabiiy, ravon)...",
+        lblCopyTone: "5.2. Matnlar ohangi (Copywriting tone)",
+        copyTonePlaceholder: "Masalan: Do'stona, jasur, professional, ilhomlantiruvchi...",
+        lblMedia: "5.3. Rasm / Illyustratsiya / Ikonka uslubi",
+        mediaPlaceholder: "Masalan: Toza SVG ikonkalar, 3D vizuallar yoki fotosuratlar...",
+        lblTechStack: "5.4. Texnik stek / platforma",
+        lblConstraints: "5.5. Texnik cheklovlar va sifat talablari",
+        lblExtra: "5.6. Qo'shimcha maxsus talablar yoki eslatmalar",
+        extraPlaceholder: "Masalan: Bitta HTML faylda bo'lsin, alert() ishlatilmasin, barcha tugmalar ishlasin...",
+        btnGenerate: "Tayyor Prompt Yaratish",
+        advisorTitle: "AI Maslahatchi (Coach)",
+        outputTitle: "Tayyor AI Prompt",
+        outputSubtitle: "Istalgan AI modelga (ChatGPT, Gemini, Claude) nusxalab qo'ying",
+        promptPlaceholder: "Chap tomondagi savollarga javob bering va 'Tayyor Prompt Yaratish' tugmasini bosing...",
+        btnCopy: "Nusxa olish",
+        btnCopied: "Nusxalandi!",
+        statusGenerated: "5 bo'limli batafsil prompt muvaffaqiyatli yaratildi.",
+        statusCopied: "Prompt vaqtinchalik xotiraga (clipboard) nusxalandi.",
+        statusReset: "Barcha maydonlar va saqlangan holat tozalandi.",
+        statusSample: "Namuna loyiha ('Samarqand Roastery') ma'lumotlari yuklandi.",
+        statusDefaults: "Bo'sh qolgan maydonlarga aqlli standart tavsiyalar qo'llandi.",
+        statusSectionAdded: "Yangi bo'lim qo'shildi:",
+        stepsShort: ["1. Brend", "2. Vizual & Rang", "3. Tuzilma", "4. Interaktiv", "5. Kontent & Texnik"]
+      },
+      ru: {
+        brandTitle: "AI Мастер Промптов",
+        badgeBeta: "20+ Вопросов",
+        brandSubtitle: "Превратите идею сайта в детальный промпт через расширенный опрос",
+        progressTitle: "Степень заполнения спецификации сайта",
+        progressDesc: "Отвечайте на вопросы — ИИ-коуч подскажет детали и соберёт структурированный промпт.",
+        btnDefaults: "Применить умные defaults",
+        btnSample: "Заполнить пример",
+        btnReset: "Очистить всё",
+        step1Label: "КАТЕГОРИЯ 1 • БРЕНД И ИДЕНТИЧНОСТЬ",
+        step1Title: "Название, слоган, миссия и аудитория сайта",
+        lblSiteName: "1.1. Название сайта",
+        siteNamePlaceholder: "Например: Registon Coffee, Fayzli Market, Azizbek.dev...",
+        lblTagline: "1.2. Слоган / Tagline",
+        taglinePlaceholder: "Например: Вдохновение в каждом глотке...",
+        lblSiteType: "1.3. Тип сайта и главная задача",
+        lblStory: "1.4. История бренда, миссия и главная идея",
+        storyPlaceholder: "Например: Удобная и честная платформа для локальных мастеров и клиентов...",
+        lblAudience: "1.5. Целевая аудитория (возраст и вайб)",
+        audiencePlaceholder: "Например: Фаундеры, дизайнеры и студенты 18–35 лет...",
+        lblPersonality: "1.6. Характер / личность бренда",
+        personalityPlaceholder: "Например: Смелый, дружелюбный, технологичный, надёжный...",
+        step2Label: "КАТЕГОРИЯ 2 • ВИЗУАЛЬНЫЙ СТИЛЬ И ЦВЕТА",
+        step2Title: "Стиль дизайна, цвета, шрифты и визуальные эффекты",
+        lblStyle: "2.1. Общий стиль дизайна",
+        lblThemeMode: "2.2. Предпочтительный режим (Dark / Light / Оба)",
+        lblPalette: "2.3. Готовые цветовые палитры",
+        paletteHint: "Нажмите для выбора или настройте HEX",
+        customColorsTitle: "2.4. Основные, акцентные и фоновые цвета (HEX)",
+        colorPrimary: "Основной цвет",
+        colorAccent: "Акцентный цвет",
+        colorBg: "Цвет фона",
+        previewBrand: "Пример внешнего вида",
+        previewCta: "Подробнее",
+        lblTypography: "2.5. Типографика / характер шрифтов",
+        typographyPlaceholder: "Например: Современный sans-serif + чёткая иерархия...",
+        lblEffects: "2.6. Визуальные эффекты и анимации",
+        effectsPlaceholder: "Например: Мягкое свечение, плавный hover, glass blur...",
+        step3Label: "КАТЕГОРИЯ 3 • СТРУКТУРА И РАЗДЕЛЫ",
+        step3Title: "Hero, навигация, основные разделы и формат страниц",
+        lblPageFormat: "3.1. Формат сайта (Single-page или Multi-page)",
+        lblHero: "3.2. Стиль и наполнение Hero-блока",
+        heroPlaceholder: "Например: Крупный заголовок по центру + CTA + карточка...",
+        lblNav: "3.3. Навигационное меню и пункты",
+        navPlaceholder: "Например: Sticky navbar — Возможности, Каталог, Цены, FAQ...",
+        lblSections: "3.4. Основные разделы и страницы",
+        lblCustomSection: "3.5. Добавить свой раздел",
+        customSectionPlaceholder: "Например: Калькулятор, FAQ, Партнёры...",
+        btnAddSection: "+ Добавить",
+        step4Label: "КАТЕГОРИЯ 4 • ИНТЕРАКТИВНЫЕ ФУНКЦИИ",
+        step4Title: "Поиск, корзина, формы, микро-анимации и хранение данных",
+        lblFeatures: "4.1. Нужные интерактивные функции и возможности",
+        lblDataStorage: "4.2. Хранение данных и мок-данные (localStorage / mock data)",
+        dataStoragePlaceholder: "Например: Сохранять корзину и фильтры в localStorage + демо-данные...",
+        step5Label: "КАТЕГОРИЯ 5 • КОНТЕНТ, МЕДИА И ТЕХНИЧЕСКИЕ ТРЕБОВАНИЯ",
+        step5Title: "Язык сайта, тон текстов, стиль медиа и технический стек",
+        lblTargetLang: "5.1. Язык создаваемого сайта",
+        targetLangPlaceholder: "Например: Естественный узбекский язык...",
+        lblCopyTone: "5.2. Тон текстов (Copywriting tone)",
+        copyTonePlaceholder: "Например: Дружелюбный, смелый, деловой, вдохновляющий...",
+        lblMedia: "5.3. Стиль изображений / иллюстраций / иконок",
+        mediaPlaceholder: "Например: Аккуратные SVG-иконки, 3D-визуалы или фото...",
+        lblTechStack: "5.4. Технический стек / платформа",
+        lblConstraints: "5.5. Технические ограничения и требования к качеству",
+        lblExtra: "5.6. Дополнительные требования или заметки",
+        extraPlaceholder: "Например: Один self-contained HTML-файл, без alert(), все кнопки работают...",
+        btnGenerate: "Создать готовый промпт",
+        advisorTitle: "ИИ-Коуч",
+        outputTitle: "Готовый ИИ-Промпт",
+        outputSubtitle: "Скопируйте и вставьте в ChatGPT, Gemini или Claude",
+        promptPlaceholder: "Ответьте на вопросы слева и нажмите «Создать готовый промпт»...",
+        btnCopy: "Копировать",
+        btnCopied: "Скопировано!",
+        statusGenerated: "Детальный промпт из 5 разделов успешно сформирован.",
+        statusCopied: "Промпт скопирован в буфер обмена.",
+        statusReset: "Все поля и сохранённое состояние очищены.",
+        statusSample: "Загружен пример проекта («Samarqand Roastery»).",
+        statusDefaults: "К незаполненным полям применены умные значения по умолчанию.",
+        statusSectionAdded: "Добавлен раздел:",
+        stepsShort: ["1. Бренд", "2. Визуал и цвет", "3. Структура", "4. Интерактив", "5. Контент и стек"]
+      },
+      en: {
+        brandTitle: "AI Prompt Wizard",
+        badgeBeta: "20+ Question Builder",
+        brandSubtitle: "Turn your website idea into a rich prompt via a deep multi-step questionnaire",
+        progressTitle: "Website specification completion",
+        progressDesc: "Answer detailed questions — the AI coach spots gaps and assembles a structured prompt.",
+        btnDefaults: "Apply Smart Defaults",
+        btnSample: "Fill Example",
+        btnReset: "Reset All",
+        step1Label: "CATEGORY 1 • BRAND & IDENTITY",
+        step1Title: "Site name, tagline, brand story, mission & audience",
+        lblSiteName: "1.1. Website Name",
+        siteNamePlaceholder: "e.g., Registon Coffee, Fayzli Market, Azizbek.dev...",
+        lblTagline: "1.2. Tagline / Slogan",
+        taglinePlaceholder: "e.g., Inspiration in every single sip...",
+        lblSiteType: "1.3. Website Type & Core Purpose",
+        lblStory: "1.4. Brand Story, Mission & Core Idea",
+        storyPlaceholder: "e.g., A transparent, fast platform connecting local creators and buyers...",
+        lblAudience: "1.5. Target Audience (age & vibe)",
+        audiencePlaceholder: "e.g., Founders, designers & students aged 18–35...",
+        lblPersonality: "1.6. Brand Personality / Character",
+        personalityPlaceholder: "e.g., Bold, warm, innovative, trustworthy...",
+        step2Label: "CATEGORY 2 • VISUAL STYLE & COLOR PALETTE",
+        step2Title: "Design style, colors, typography & visual effects",
+        lblStyle: "2.1. Overall Design Style",
+        lblThemeMode: "2.2. Mode Preference (Dark / Light / Dual Theme)",
+        lblPalette: "2.3. Color Palette Presets",
+        paletteHint: "Click a preset or customize HEX values",
+        customColorsTitle: "2.4. Primary, Accent & Background Colors (HEX)",
+        colorPrimary: "Primary Color",
+        colorAccent: "Accent Color",
+        colorBg: "Background",
+        previewBrand: "Live color preview",
+        previewCta: "Explore",
+        lblTypography: "2.5. Typography / Font Feel",
+        typographyPlaceholder: "e.g., Modern sans-serif + strong display hierarchy...",
+        lblEffects: "2.6. Visual Effects & Animations",
+        effectsPlaceholder: "e.g., Soft gradient glow, hover lift, glass blur...",
+        step3Label: "CATEGORY 3 • PAGE STRUCTURE & SECTIONS",
+        step3Title: "Hero style, navigation, core sections & page format",
+        lblPageFormat: "3.1. Page Format (Single-page vs Multi-page)",
+        lblHero: "3.2. Hero Section Style & CTA",
+        heroPlaceholder: "e.g., Centered headline + primary CTA + interactive showcase...",
+        lblNav: "3.3. Navigation Bar Items & Layout",
+        navPlaceholder: "e.g., Sticky navbar — Features, Catalog, Pricing, FAQ...",
+        lblSections: "3.4. Core Sections & Pages",
+        lblCustomSection: "3.5. Add Custom Section",
+        customSectionPlaceholder: "e.g., Pricing Calculator, FAQ, Partners...",
+        btnAddSection: "+ Add",
+        step4Label: "CATEGORY 4 • INTERACTIVE FEATURES",
+        step4Title: "Search/filter, cart/wishlist, forms, micro-interactions & storage",
+        lblFeatures: "4.1. Desired Interactive Features & Functionality",
+        lblDataStorage: "4.2. Data Storage & Sample Mock Data (localStorage / mock data)",
+        dataStoragePlaceholder: "e.g., Persist cart & filters in localStorage + realistic mock data...",
+        step5Label: "CATEGORY 5 • CONTENT, MEDIA & TECHNICAL PREFERENCES",
+        step5Title: "Target site language, copy tone, media style & technical stack",
+        lblTargetLang: "5.1. Language of the Target Website",
+        targetLangPlaceholder: "e.g., Natural Uzbek (with clean UI copy)...",
+        lblCopyTone: "5.2. Tone of Copy",
+        copyTonePlaceholder: "e.g., Friendly, bold, professional, poetic...",
+        lblMedia: "5.3. Image / Illustration / Icon Style",
+        mediaPlaceholder: "e.g., Crisp inline SVG icons, 3D visuals, or photography...",
+        lblTechStack: "5.4. Technical Stack / Constraints",
+        lblConstraints: "5.5. Technical Constraints & Quality Standards",
+        lblExtra: "5.6. Additional Custom Notes or Requirements",
+        extraPlaceholder: "e.g., Single self-contained HTML file, no alert(), all controls functional...",
+        btnGenerate: "Generate Ready Prompt",
+        advisorTitle: "AI Coach",
+        outputTitle: "Generated AI Prompt",
+        outputSubtitle: "Copy and paste into ChatGPT, Gemini, or Claude",
+        promptPlaceholder: "Answer the questions on the left and click 'Generate Ready Prompt'...",
+        btnCopy: "Copy Prompt",
+        btnCopied: "Copied!",
+        statusGenerated: "Structured 5-part prompt generated successfully.",
+        statusCopied: "Prompt copied to clipboard.",
+        statusReset: "All fields and saved state cleared.",
+        statusSample: "Sample project ('Samarqand Roastery') loaded.",
+        statusDefaults: "Smart default suggestions applied to empty fields.",
+        statusSectionAdded: "Added section:",
+        stepsShort: ["1. Brand", "2. Visual & Color", "3. Structure", "4. Interactive", "5. Content & Tech"]
+      }
+    };
+
+    const SITE_TYPES = [
+      { id: "landing", uz: "Landing page (Taqdimot / Sotuv sahifasi)", ru: "Лендинг (Презентация / Продажи)", en: "Landing Page (Showcase / Conversion)" },
+      { id: "ecommerce", uz: "E-commerce / Onlayn do'kon", ru: "E-commerce / Интернет-магазин", en: "E-commerce / Online Store" },
+      { id: "portfolio", uz: "Portfolio / Shaxsiy brend", ru: "Портфолио / Личный бренд", en: "Portfolio / Personal Brand" },
+      { id: "blog", uz: "Blog / Yangiliklar / Jurnal", ru: "Блог / Новости / Журнал", en: "Blog / News / Editorial" },
+      { id: "saas", uz: "SaaS / Web-ilova / Dashboard", ru: "SaaS / Веб-приложение / Дашборд", en: "SaaS / Web App / Dashboard" },
+      { id: "service", uz: "Restoran / Xizmat ko'rsatish / Bron qilish", ru: "Ресторан / Услуги / Бронирование", en: "Restaurant / Service / Booking" }
+    ];
+
+    const DESIGN_STYLES = [
+      { id: "minimalist", uz: "Minimalist (Toza, keng bo'shliqli, aniq)", ru: "Минимализм (Чистый и лаконичный)", en: "Minimalist (Clean, airy, focused)" },
+      { id: "neon", uz: "Neon Cyberpunk (Qorong'i + yorqin urg'u)", ru: "Neon Cyberpunk (Тёмный + яркие акценты)", en: "Neon Cyberpunk (Dark + vibrant glow)" },
+      { id: "sport-streetwear", uz: "Sport / Streetwear (Dinamik, dadil, kontrast)", ru: "Sport / Streetwear (Динамичный и смелый)", en: "Sport / Streetwear (Dynamic, bold, high-contrast)" },
+      { id: "editorial", uz: "Editorial / Jurnal uslubi (Tipografiyaga tayangan)", ru: "Editorial / Журнальный (Акцент на типографику)", en: "Editorial / Magazine (Typography-driven)" },
+      { id: "luxury", uz: "Luxury / Premium ( nafis, sokin, yuqori daraja)", ru: "Luxury / Премиум (Изысканный и статусный)", en: "Luxury / Premium (Refined, high-craft)" },
+      { id: "glassmorphism", uz: "Glassmorphism (Shaffof qatlamlar va blur)", ru: "Glassmorphism (Стеклянные слои и blur)", en: "Glassmorphism (Translucent layers & blur)" },
+      { id: "brutalist", uz: "Brutalist (Qalin chegaralar, xom va keskin)", ru: "Brutalist (Жёсткие рамки и контраст)", en: "Brutalist (Raw borders, stark contrast)" }
+    ];
+
+    const THEME_MODES = [
+      { id: "dark-first", uz: "Dark mode ustuvor (Qorong'i)", ru: "Dark mode в приоритете", en: "Dark-first" },
+      { id: "light-first", uz: "Light mode ustuvor (Yorug')", ru: "Light mode в приоритете", en: "Light-first" },
+      { id: "dual-toggle", uz: "Dark va Light almashtirgich bilan", ru: "Оба режима с переключателем", en: "Dual theme with live toggle" }
+    ];
+
+    const PAGE_FORMATS = [
+      { id: "single-page", uz: "Single-page landing (Yagona uzun sahifa)", ru: "Single-page landing (Одна страница)", en: "Single-page landing" },
+      { id: "multi-section-spa", uz: "Ko'p bo'limli interaktiv SPA / Tablar", ru: "Многоблочный SPA / Вкладки", en: "Multi-section interactive SPA / Tabs" },
+      { id: "multi-page", uz: "Multi-page (Alohida sahifalar tuzilmasi)", ru: "Multi-page (Несколько страниц)", en: "Multi-page structure" }
+    ];
+
+    const COLOR_PALETTES = [
+      {
+        id: "indigo-ocean",
+        name: "Indigo & Okean",
+        primary: "#4f46e5",
+        accent: "#06b6d4",
+        bg: "#0f172a"
+      },
+      {
+        id: "emerald-mint",
+        name: "Zangori & Yalpi",
+        primary: "#059669",
+        accent: "#34d399",
+        bg: "#f8fafc"
+      },
+      {
+        id: "amber-espresso",
+        name: "Qahva & Qahrabo",
+        primary: "#b45309",
+        accent: "#f59e0b",
+        bg: "#1c1917"
+      },
+      {
+        id: "rose-plum",
+        name: "Bordo & Marjon",
+        primary: "#e11d48",
+        accent: "#fb7185",
+        bg: "#fff1f2"
+      }
+    ];
+
+    const DEFAULT_SECTIONS = [
+      "Hero (Bosh ekran)",
+      "Imkoniyatlar / Afzalliklar",
+      "Katalog / Mahsulotlar / Xizmatlar",
+      "Biz haqimizda / Brend tarixi",
+      "Narxlar / Tariflar",
+      "Mijozlar fikrlari (Reviews)",
+      "Savol-javob (FAQ)",
+      "Aloqa / Buyurtma / Bron formasi",
+      "Footer (Pastki qism)"
+    ];
+
+    const TECH_STACKS = [
+      { id: "html-css-js", uz: "Pure HTML5 + Tailwind/CSS3 + Vanilla JS (1 fayl)", ru: "Pure HTML5 + Tailwind/CSS3 + Vanilla JS", en: "Pure HTML5 + Tailwind/CSS3 + Vanilla JS (single-file)" },
+      { id: "react-tailwind", uz: "React + Tailwind CSS (Komponentli arxitektura)", ru: "React + Tailwind CSS", en: "React + Tailwind CSS" },
+      { id: "nextjs-ts", uz: "Next.js / TypeScript / Zamonaviy Web", ru: "Next.js / TypeScript", en: "Next.js / TypeScript / Modern Web" }
+    ];
+
+    const FEATURES_LIST = [
+      "Qidiruv va ko'p mezonli filtrlash",
+      "Savatcha (Cart) / Tanlanganlar (Wishlist / Favorites)",
+      "Formalar, bron qilish (Booking) yoki Auth UI",
+      "Til almashtirgich (UZ / RU / EN)",
+      "Mavzu almashtirgich (Dark / Light mode)",
+      "Silliq animatsiyalar va mikro-interaksiyalar",
+      "Modal oynalar va real-time validatsiya"
+    ];
+
+    const CONSTRAINTS_LIST = [
+      "Mobile-first responsiv dizayn",
+      "Accessibility (klaviatura va kontrast)",
+      "SEO asoslari va semantik teglar",
+      "Tez yuklanish va toza xatosiz kod",
+      "alert() / confirm() ishlatmaslik"
+    ];
+
+    // =========================================================================
+    // 2. STATE + LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const state = {
+      uiLang: "uz",
+      promptLang: "uz",
+      activeStep: 1,
+      // 1. Brand & Identity
+      siteName: "",
+      brandTagline: "",
+      siteType: "",
+      brandStory: "",
+      targetAudience: "",
+      brandPersonality: "",
+      // 2. Visual Style & Color Palette
+      designStyle: "",
+      themeMode: "Dark va Light almashtirgich bilan",
+      colorPrimary: "#4f46e5",
+      colorAccent: "#06b6d4",
+      colorBg: "#0f172a",
+      typographyFeel: "",
+      visualEffects: "",
+      // 3. Page Structure & Sections
+      pageFormat: "Single-page landing (Yagona uzun sahifa)",
+      heroStyle: "",
+      navLayout: "",
+      selectedSections: ["Hero (Bosh ekran)", "Imkoniyatlar / Afzalliklar", "Katalog / Mahsulotlar / Xizmatlar", "Aloqa / Buyurtma / Bron formasi", "Footer (Pastki qism)"],
+      // 4. Interactive Features & Storage
+      selectedFeatures: ["Qidiruv va ko'p mezonli filtrlash", "Silliq animatsiyalar va mikro-interaksiyalar"],
+      dataStoragePref: "",
+      // 5. Content, Media & Technical Preferences
+      targetSiteLang: "O'zbekcha (tabiiy va ravon)",
+      copyTone: "",
+      mediaStyle: "",
+      techStack: "Pure HTML5 + Tailwind/CSS3 + Vanilla JS (1 fayl)",
+      selectedConstraints: ["Mobile-first responsiv dizayn", "Accessibility (klaviatura va kontrast)", "SEO asoslari va semantik teglar"],
+      extraNotes: ""
+    };
+
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        // Ignore storage quota or private mode errors
+      }
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          Object.assign(state, parsed);
+          if (!Array.isArray(state.selectedSections)) state.selectedSections = [];
+          if (!Array.isArray(state.selectedFeatures)) state.selectedFeatures = [];
+          if (!Array.isArray(state.selectedConstraints)) state.selectedConstraints = [];
+        }
+      } catch (err) {
+        // Ignore malformed saved JSON
+      }
+    }
+
+    // =========================================================================
+    // 3. THEME & UI RENDERING
+    // =========================================================================
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      const htmlEl = document.documentElement;
+      if (savedTheme === "light") {
+        htmlEl.classList.remove("dark");
+      } else {
+        htmlEl.classList.add("dark");
+      }
+    }
+
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle("dark");
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+    }
+
+    function getLocalizedOptionText(item) {
+      return item[state.uiLang] || item.uz;
+    }
+
+    function renderStepTabs() {
+      const container = document.getElementById("step-tabs");
+      const labels = UI_STRINGS[state.uiLang].stepsShort;
+      container.innerHTML = "";
+
+      labels.forEach((label, index) => {
+        const stepNum = index + 1;
+        const isActive = state.activeStep === stepNum;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = label;
+        btn.className = `px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+          isActive
+            ? "bg-indigo-600 text-white shadow-sm shadow-indigo-500/30"
+            : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+        }`;
+        btn.addEventListener("click", () => {
+          state.activeStep = stepNum;
+          saveStateToStorage();
+          renderStepTabs();
+          const targetSection = document.querySelector(`section[data-step="${stepNum}"]`);
+          if (targetSection) {
+            targetSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderOptionGrid(containerId, items, stateKey, stepNum) {
+      const grid = document.getElementById(containerId);
+      grid.innerHTML = "";
+
+      items.forEach((item) => {
+        const text = getLocalizedOptionText(item);
+        const selected = state[stateKey] === item.uz;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `p-3 rounded-xl text-left text-xs sm:text-sm font-medium border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+          selected
+            ? "bg-indigo-500/10 dark:bg-indigo-500/20 border-indigo-500 text-indigo-700 dark:text-indigo-200 ring-1 ring-indigo-500"
+            : "bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400/60"
+        }`;
+        btn.innerHTML = `
+          <span>${escapeHtml(text)}</span>
+          <span class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+            selected ? "border-indigo-500 bg-indigo-500 text-white" : "border-slate-400 dark:border-slate-600"
+          }">${selected ? "✓" : ""}</span>
+        `;
+        btn.addEventListener("click", () => {
+          state[stateKey] = state[stateKey] === item.uz ? "" : item.uz;
+          state.activeStep = stepNum;
+          saveStateToStorage();
+          renderOptionGrid(containerId, items, stateKey, stepNum);
+          updateAdvisorAndProgress();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderColorPalettes() {
+      const container = document.getElementById("color-palette-presets");
+      container.innerHTML = "";
+
+      COLOR_PALETTES.forEach((pal) => {
+        const isMatched =
+          state.colorPrimary.toLowerCase() === pal.primary.toLowerCase() &&
+          state.colorAccent.toLowerCase() === pal.accent.toLowerCase() &&
+          state.colorBg.toLowerCase() === pal.bg.toLowerCase();
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
+          isMatched
+            ? "border-indigo-500 bg-indigo-500/10 ring-1 ring-indigo-500"
+            : "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 hover:border-indigo-400/60"
+        }`;
+        btn.innerHTML = `
+          <span class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(pal.name)}</span>
+          <span class="flex items-center -space-x-1.5 shrink-0">
+            <span class="w-5 h-5 rounded-full border border-white/60 shadow-sm" style="background-color:${pal.primary}"></span>
+            <span class="w-5 h-5 rounded-full border border-white/60 shadow-sm" style="background-color:${pal.accent}"></span>
+            <span class="w-5 h-5 rounded-full border border-slate-400/50 shadow-sm" style="background-color:${pal.bg}"></span>
+          </span>
+        `;
+        btn.addEventListener("click", () => {
+          state.colorPrimary = pal.primary;
+          state.colorAccent = pal.accent;
+          state.colorBg = pal.bg;
+          saveStateToStorage();
+          syncColorInputsAndPreview();
+          renderColorPalettes();
+          updateAdvisorAndProgress();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function syncColorInputsAndPreview() {
+      const primaryInput = document.getElementById("color-primary");
+      const accentInput = document.getElementById("color-accent");
+      const bgInput = document.getElementById("color-bg");
+
+      primaryInput.value = state.colorPrimary;
+      accentInput.value = state.colorAccent;
+      bgInput.value = state.colorBg;
+
+      document.getElementById("color-primary-hex").textContent = state.colorPrimary.toUpperCase();
+      document.getElementById("color-accent-hex").textContent = state.colorAccent.toUpperCase();
+      document.getElementById("color-bg-hex").textContent = state.colorBg.toUpperCase();
+
+      const previewBox = document.getElementById("live-color-preview");
+      const previewDot = document.getElementById("preview-dot");
+      const previewCta = document.getElementById("preview-cta-pill");
+      const previewLabel = document.getElementById("preview-brand-label");
+
+      previewBox.style.backgroundColor = state.colorBg;
+      previewBox.style.color = isLightHex(state.colorBg) ? "#0f172a" : "#f8fafc";
+      previewDot.style.backgroundColor = state.colorPrimary;
+      previewCta.style.backgroundColor = state.colorAccent;
+      previewCta.style.color = isLightHex(state.colorAccent) ? "#0f172a" : "#ffffff";
+      previewLabel.textContent = state.siteName.trim() || UI_STRINGS[state.uiLang].previewBrand;
+    }
+
+    function isLightHex(hex) {
+      const clean = hex.replace("#", "");
+      if (clean.length !== 6) return false;
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.6;
+    }
+
+    function renderMultiSelectChips(containerId, baseItems, stateArrayKey, stepNum) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+
+      const selectedArr = state[stateArrayKey];
+      const allItems = Array.from(new Set([...baseItems, ...selectedArr]));
+
+      allItems.forEach((item) => {
+        const active = selectedArr.includes(item);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${
+          active
+            ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+            : "bg-slate-50 dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-indigo-400"
+        }`;
+        btn.innerHTML = `
+          <span>${active ? "✓" : "+"}</span>
+          <span>${escapeHtml(item)}</span>
+        `;
+        btn.addEventListener("click", () => {
+          if (active) {
+            state[stateArrayKey] = state[stateArrayKey].filter((s) => s !== item);
+          } else {
+            state[stateArrayKey].push(item);
+          }
+          state.activeStep = stepNum;
+          saveStateToStorage();
+          renderMultiSelectChips(containerId, baseItems, stateArrayKey, stepNum);
+          updateAdvisorAndProgress();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function applyUILanguage() {
+      const t = UI_STRINGS[state.uiLang];
+      document.documentElement.lang = state.uiLang;
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        const isCurrent = btn.dataset.lang === state.uiLang;
+        btn.className = `lang-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+          isCurrent
+            ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm"
+            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+        }`;
+      });
+
+      document.querySelectorAll(".prompt-lang-btn").forEach((btn) => {
+        const isCurrent = btn.dataset.promptLang === state.promptLang;
+        btn.className = `prompt-lang-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+          isCurrent
+            ? "bg-indigo-600 text-white shadow-sm"
+            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+        }`;
+      });
+
+      const mapText = {
+        "ui-brand-title": t.brandTitle,
+        "ui-badge-beta": t.badgeBeta,
+        "ui-brand-subtitle": t.brandSubtitle,
+        "ui-progress-title": t.progressTitle,
+        "ui-progress-desc": t.progressDesc,
+        "ui-btn-defaults": t.btnDefaults,
+        "ui-btn-sample": t.btnSample,
+        "ui-btn-reset": t.btnReset,
+        "ui-step1-label": t.step1Label,
+        "ui-step1-title": t.step1Title,
+        "ui-lbl-site-name": t.lblSiteName,
+        "ui-lbl-tagline": t.lblTagline,
+        "ui-lbl-site-type": t.lblSiteType,
+        "ui-lbl-story": t.lblStory,
+        "ui-lbl-audience": t.lblAudience,
+        "ui-lbl-personality": t.lblPersonality,
+        "ui-step2-label": t.step2Label,
+        "ui-step2-title": t.step2Title,
+        "ui-lbl-style": t.lblStyle,
+        "ui-lbl-theme-mode": t.lblThemeMode,
+        "ui-lbl-palette": t.lblPalette,
+        "ui-palette-hint": t.paletteHint,
+        "ui-custom-colors-title": t.customColorsTitle,
+        "ui-color-primary": t.colorPrimary,
+        "ui-color-accent": t.colorAccent,
+        "ui-color-bg": t.colorBg,
+        "preview-cta-pill": t.previewCta,
+        "ui-lbl-typography": t.lblTypography,
+        "ui-lbl-effects": t.lblEffects,
+        "ui-step3-label": t.step3Label,
+        "ui-step3-title": t.step3Title,
+        "ui-lbl-page-format": t.lblPageFormat,
+        "ui-lbl-hero": t.lblHero,
+        "ui-lbl-nav": t.lblNav,
+        "ui-lbl-sections": t.lblSections,
+        "ui-lbl-custom-section": t.lblCustomSection,
+        "ui-btn-add-section": t.btnAddSection,
+        "ui-step4-label": t.step4Label,
+        "ui-step4-title": t.step4Title,
+        "ui-lbl-features": t.lblFeatures,
+        "ui-lbl-data-storage": t.lblDataStorage,
+        "ui-step5-label": t.step5Label,
+        "ui-step5-title": t.step5Title,
+        "ui-lbl-target-lang": t.lblTargetLang,
+        "ui-lbl-copy-tone": t.lblCopyTone,
+        "ui-lbl-media": t.lblMedia,
+        "ui-lbl-tech-stack": t.lblTechStack,
+        "ui-lbl-constraints": t.lblConstraints,
+        "ui-lbl-extra": t.lblExtra,
+        "ui-btn-generate": t.btnGenerate,
+        "ui-advisor-title": t.advisorTitle,
+        "ui-output-title": t.outputTitle,
+        "ui-output-subtitle": t.outputSubtitle,
+        "ui-btn-copy": t.btnCopy
+      };
+
+      Object.entries(mapText).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      });
+
+      document.getElementById("site-name").placeholder = t.siteNamePlaceholder;
+      document.getElementById("brand-tagline").placeholder = t.taglinePlaceholder;
+      document.getElementById("brand-story").placeholder = t.storyPlaceholder;
+      document.getElementById("target-audience").placeholder = t.audiencePlaceholder;
+      document.getElementById("brand-personality").placeholder = t.personalityPlaceholder;
+      document.getElementById("typography-feel").placeholder = t.typographyPlaceholder;
+      document.getElementById("visual-effects").placeholder = t.effectsPlaceholder;
+      document.getElementById("hero-style").placeholder = t.heroPlaceholder;
+      document.getElementById("nav-layout").placeholder = t.navPlaceholder;
+      document.getElementById("custom-section-input").placeholder = t.customSectionPlaceholder;
+      document.getElementById("data-storage-pref").placeholder = t.dataStoragePlaceholder;
+      document.getElementById("target-site-lang").placeholder = t.targetLangPlaceholder;
+      document.getElementById("copy-tone").placeholder = t.copyTonePlaceholder;
+      document.getElementById("media-style").placeholder = t.mediaPlaceholder;
+      document.getElementById("extra-notes").placeholder = t.extraPlaceholder;
+      document.getElementById("prompt-output").placeholder = t.promptPlaceholder;
+
+      renderStepTabs();
+      renderOptionGrid("site-type-grid", SITE_TYPES, "siteType", 1);
+      renderOptionGrid("design-style-grid", DESIGN_STYLES, "designStyle", 2);
+      renderOptionGrid("theme-mode-grid", THEME_MODES, "themeMode", 2);
+      renderOptionGrid("page-format-grid", PAGE_FORMATS, "pageFormat", 3);
+      renderOptionGrid("tech-stack-grid", TECH_STACKS, "techStack", 5);
+      syncColorInputsAndPreview();
+      updateAdvisorAndProgress();
+    }
+
+    // =========================================================================
+    // 4. PROGRESS & LIVE AI COACH LOGIC (20 CHECKPOINTS)
+    // =========================================================================
+    function computeCompletion() {
+      const checks = [
+        { key: "siteName", labelUz: "Sayt nomi", labelRu: "Название", labelEn: "Site Name", qUz: "Saytingiz nomi nima bo'lsin?", qRu: "Какое название будет у сайта?", qEn: "What is the name of your website?", done: Boolean(state.siteName.trim()) },
+        { key: "brandTagline", labelUz: "Shior (Tagline)", labelRu: "Слоган", labelEn: "Tagline", qUz: "Brendning qisqa shiori (tagline) bormi?", qRu: "Есть ли у бренда короткий слоган?", qEn: "Does your brand have a memorable tagline?", done: Boolean(state.brandTagline.trim()) },
+        { key: "siteType", labelUz: "Sayt turi", labelRu: "Тип сайта", labelEn: "Site Type", qUz: "Bu landing, do'kon, portfolio yoki boshqa turdagi saytmi?", qRu: "Это лендинг, магазин, портфолио или другой формат?", qEn: "Is this a landing page, store, portfolio, or app?", done: Boolean(state.siteType.trim()) },
+        { key: "brandStory", labelUz: "Brend missiyasi", labelRu: "Миссия бренда", labelEn: "Brand Story", qUz: "Brendingiz qanday muammoni hal qiladi va missiyasi nima?", qRu: "Какую задачу решает проект и в чём его миссия?", qEn: "What problem does your brand solve and what is its story?", done: Boolean(state.brandStory.trim()) },
+        { key: "targetAudience", labelUz: "Auditoriya", labelRu: "Аудитория", labelEn: "Audience", qUz: "Asosiy foydalanuvchilar kimlar (yoshi, qiziqishlari)?", qRu: "Кто ваша целевая аудитория и её вайб?", qEn: "Who is your target audience, age group, and vibe?", done: Boolean(state.targetAudience.trim()) },
+        { key: "brandPersonality", labelUz: "Brend xarakteri", labelRu: "Характер бренда", labelEn: "Personality", qUz: "Sayt xarakteri qanday bo'lsin (jasur, samimiy, rasmiy)?", qRu: "Какой характер должен быть у бренда?", qEn: "What brand personality fits best (bold, warm, refined)?", done: Boolean(state.brandPersonality.trim()) },
+        { key: "designStyle", labelUz: "Dizayn uslubi", labelRu: "Стиль дизайна", labelEn: "Design Style", qUz: "Qaysi dizayn uslubi yaqinroq (minimalist, neon, luxury)?", qRu: "Какой визуальный стиль ближе к проекту?", qEn: "Which visual style matches best (minimalist, neon, luxury)?", done: Boolean(state.designStyle.trim()) },
+        { key: "themeMode", labelUz: "Dark/Light rejim", labelRu: "Режим темы", labelEn: "Theme Mode", qUz: "Dark mode ustuvor bo'lsinmi, Light mode yoki ikkalasimi?", qRu: "Предпочтительнее тёмная, светлая или обе темы?", qEn: "Do you prefer dark mode, light mode, or dual switching?", done: Boolean(state.themeMode.trim()) },
+        { key: "typographyFeel", labelUz: "Shrift uslubi", labelRu: "Типографика", labelEn: "Typography", qUz: "Shriftlar qanday ko'rinishda bo'lsin (zamonaviy sans, editorial)?", qRu: "Какой характер шрифтов вы ожидаете?", qEn: "What typography style fits your headings and body?", done: Boolean(state.typographyFeel.trim()) },
+        { key: "visualEffects", labelUz: "Vizual effektlar", labelRu: "Эффекты", labelEn: "Visual Effects", qUz: "Qanday vizual effektlar qo'shilsin (glow, blur, hover)?", qRu: "Какие визуальные эффекты добавить (glow, blur, hover)?", done: Boolean(state.visualEffects.trim()) },
+        { key: "pageFormat", labelUz: "Sahifa formati", labelRu: "Формат страниц", labelEn: "Page Format", qUz: "Yagona sahifali landing bo'lsinmi yoki ko'p bo'limli?", qRu: "Нужен single-page лендинг или многоблочная структура?", qEn: "Should it be a single-page landing or multi-section/page?", done: Boolean(state.pageFormat.trim()) },
+        { key: "heroStyle", labelUz: "Hero uslubi", labelRu: "Hero-блок", labelEn: "Hero Style", qUz: "Bosh ekranda (Hero) asosiy sarlavha va CTA qanday joylashsin?", qRu: "Как оформить первый экран (Hero) и призыв к действию?", qEn: "How should the hero section and primary CTA be structured?", done: Boolean(state.heroStyle.trim()) },
+        { key: "navLayout", labelUz: "Navigatsiya", labelRu: "Навигация", labelEn: "Navigation", qUz: "Yuqori menyuda qanday havolalar va tugmalar bo'lsin?", qRu: "Какие пункты и кнопки должны быть в меню навигации?", qEn: "What links and actions belong in the navigation bar?", done: Boolean(state.navLayout.trim()) },
+        { key: "selectedSections", labelUz: "Bo'limlar", labelRu: "Разделы", labelEn: "Sections", qUz: "Saytda qaysi bo'limlar (FAQ, narxlar, sharhlar) bo'lsin?", qRu: "Какие разделы (FAQ, цены, отзывы) включить?", qEn: "Which sections (FAQ, pricing, reviews) should be included?", done: state.selectedSections.length > 0 },
+        { key: "selectedFeatures", labelUz: "Funksiyalar", labelRu: "Функции", labelEn: "Features", qUz: "Qidiruv, filtr, savatcha yoki modal kabi funksiyalar kerakmi?", qRu: "Нужны поиск, фильтры, корзина или модальные окна?", qEn: "Do you need search, filtering, cart, or interactive modals?", done: state.selectedFeatures.length > 0 },
+        { key: "dataStoragePref", labelUz: "Ma'lumot saqlash", labelRu: "Хранение данных", labelEn: "Data Storage", qUz: "Ma'lumotlar localStorage da saqlansinmi va namuna ma'lumotlar bo'lsinmi?", qRu: "Сохранять данные в localStorage и добавить демо-данные?", qEn: "Should state persist in localStorage with sample mock data?", done: Boolean(state.dataStoragePref.trim()) },
+        { key: "targetSiteLang", labelUz: "Sayt tili", labelRu: "Язык сайта", labelEn: "Site Language", qUz: "Yaratiladigan saytning asosiy matnlari qaysi tilda bo'lsin?", qRu: "На каком языке должны быть тексты самого сайта?", qEn: "What language should the generated website copy be in?", done: Boolean(state.targetSiteLang.trim()) },
+        { key: "copyTone", labelUz: "Matn ohangi", labelRu: "Тон текстов", labelEn: "Copy Tone", qUz: "Matnlar ohangi qanday bo'lsin (do'stona, qat'iy, ilhomlantiruvchi)?", qRu: "Какой тон копирайтинга выбрать?", qEn: "What tone of copy do you want across the site?", done: Boolean(state.copyTone.trim()) },
+        { key: "mediaStyle", labelUz: "Media uslubi", labelRu: "Стиль медиа", labelEn: "Media Style", qUz: "Ikonkalar, illyustratsiyalar yoki rasmlar uslubi qanday bo'lsin?", qRu: "Какой стиль иконок, иллюстраций или фото нужен?", qEn: "What icon, illustration, or visual media style do you prefer?", done: Boolean(state.mediaStyle.trim()) },
+        { key: "techStack", labelUz: "Texnik stek", labelRu: "Стек", labelEn: "Tech Stack", qUz: "Qaysi texnologiyada (HTML/JS, React, Next.js) tayyorlansin?", qRu: "На каком стеке должен быть построен проект?", qEn: "Which technical stack do you prefer?", done: Boolean(state.techStack.trim()) }
+      ];
+
+      const completedCount = checks.filter((c) => c.done).length;
+      const totalCount = checks.length;
+      const percent = Math.round((completedCount / totalCount) * 100);
+      const missing = checks.filter((c) => !c.done);
+      return { percent, missing, completedCount, totalCount };
+    }
+
+    function updateAdvisorAndProgress() {
+      const { percent, missing, completedCount, totalCount } = computeCompletion();
+
+      document.getElementById("progress-bar-fill").style.width = `${percent}%`;
+      document.getElementById("progress-percent-text").textContent = `${percent}%`;
+      document.getElementById("progress-ratio-text").textContent = `${completedCount}/${totalCount}`;
+
+      const msgEl = document.getElementById("advisor-message");
+      const statusPill = document.getElementById("advisor-status-pill");
+      const coachBox = document.getElementById("coach-next-question");
+      const hintsContainer = document.getElementById("missing-hints-container");
+      hintsContainer.innerHTML = "";
+
+      const lang = state.uiLang;
+
+      if (percent === 0) {
+        statusPill.textContent = lang === "ru" ? "Старт" : lang === "en" ? "Start" : "Boshlanish";
+        statusPill.className = "px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400";
+        msgEl.textContent =
+          lang === "ru"
+            ? "Привет! Я помогу продумать сайт до мелочей: бренд, стиль, структуру, функции и техтребования."
+            : lang === "en"
+            ? "Hi! I'll coach you through brand, visual style, page structure, interactivity, and tech stack."
+            : "Salom! Men sizga saytni brend, dizayn, tuzilma, funksiyalar va texnik jihatdan mukammal loyihalashda yordam beraman.";
+      } else if (percent < 65) {
+        statusPill.textContent = lang === "ru" ? "Анализ" : lang === "en" ? "Co-designing" : "Tahlil qilinmoqda";
+        statusPill.className = "px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400";
+        const namePart = state.siteName.trim() ? `"${state.siteName.trim()}"` : (lang === "ru" ? "проекта" : lang === "en" ? "your site" : "saytingiz");
+        msgEl.textContent =
+          lang === "ru"
+            ? `Отлично! Для ${namePart} заполнено ${completedCount} из ${totalCount} пунктов (${percent}%). Уточним ещё детали?`
+            : lang === "en"
+            ? `Great progress! ${completedCount} of ${totalCount} checkpoints (${percent}%) are set for ${namePart}.`
+            : `Ajoyib! ${namePart} uchun ${totalCount} ta savoldan ${completedCount} tasi (${percent}%) tayyor. Davom etamizmi?`;
+      } else if (percent < 100) {
+        statusPill.textContent = lang === "ru" ? "Почти готово" : lang === "en" ? "Almost ready" : "Deyarli tayyor";
+        statusPill.className = "px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-600 dark:text-cyan-400";
+        msgEl.textContent =
+          lang === "ru"
+            ? `Супер! Заполнено ${percent}%. Осталось всего ${missing.length} уточняющих вопроса — или нажмите «Применить умные defaults».`
+            : lang === "en"
+            ? `Awesome! ${percent}% complete. Only ${missing.length} follow-up questions left — or use Smart Defaults for the rest.`
+            : `Zo'r! ${percent}% to'ldirildi. Yana ${missing.length} ta savol qoldi — xohlasangiz 'Aqlli standartlarni qo'llash' tugmasini bosing.`;
+      } else {
+        statusPill.textContent = lang === "ru" ? "100% Готово" : lang === "en" ? "100% Complete" : "100% Tayyor";
+        statusPill.className = "px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400";
+        msgEl.textContent =
+          lang === "ru"
+            ? "Все 20 пунктов спецификации заполнены! Теперь вы получите максимально точный и подробный промпт."
+            : lang === "en"
+            ? "All 20 specification checkpoints are complete! Your prompt will be thorough and structured."
+            : "Barcha 20 ta savol-javob tayyor! Endi eng aniq va batafsil strukturaviy prompt olasiz.";
+      }
+
+      // Next coaching question prompt
+      if (missing.length > 0) {
+        const nextQ = missing[0];
+        const qText = lang === "ru" ? nextQ.qRu : lang === "en" ? nextQ.qEn : nextQ.qUz;
+        const prefix = lang === "ru" ? "Следующий вопрос ИИ: " : lang === "en" ? "Next AI Question: " : "AI ning navbatdagi savoli: ";
+        coachBox.innerHTML = `<span class="font-bold">${escapeHtml(prefix)}</span><span>${escapeHtml(qText)}</span>`;
+      } else {
+        const doneMsg = lang === "ru" ? "Все ключевые вопросы закрыты — нажмите кнопку генерации промпта ниже." : lang === "en" ? "All key questions answered — click Generate Ready Prompt below." : "Barcha asosiy savollar yopildi — quyida 'Tayyor Prompt Yaratish' tugmasini bosing.";
+        coachBox.innerHTML = `<span class="font-semibold">${escapeHtml(doneMsg)}</span>`;
+      }
+
+      missing.slice(0, 6).forEach((m) => {
+        const chip = document.createElement("span");
+        const label = lang === "ru" ? m.labelRu : lang === "en" ? m.labelEn : m.labelUz;
+        chip.className = "px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70";
+        chip.textContent = (lang === "ru" ? "Не указано: " : lang === "en" ? "Missing: " : "Kiritilmagan: ") + label;
+        hintsContainer.appendChild(chip);
+      });
+    }
+
+    function applySmartDefaults() {
+      if (!state.siteName.trim()) state.siteName = "Vektor Studio";
+      if (!state.brandTagline.trim()) state.brandTagline = "G'oyadan mukammal raqamli tajribagacha";
+      if (!state.siteType.trim()) state.siteType = "Landing page (Taqdimot / Sotuv sahifasi)";
+      if (!state.brandStory.trim()) state.brandStory = "Foydalanuvchiga tez, tushunarli va ishonchli natija beruvchi zamonaviy veb-platforma.";
+      if (!state.targetAudience.trim()) state.targetAudience = "18–40 yoshdagi foydalanuvchilar, tadbirkorlar va mutaxassislar";
+      if (!state.brandPersonality.trim()) state.brandPersonality = "Zamonaviy, ishonchli, aniq va samimiy";
+      if (!state.designStyle.trim()) state.designStyle = "Minimalist (Toza, keng bo'shliqli, aniq)";
+      if (!state.themeMode.trim()) state.themeMode = "Dark va Light almashtirgich bilan";
+      if (!state.typographyFeel.trim()) state.typographyFeel = "Inter / zamonaviy sans-serif, aniq o'lcham ierarxiyasi bilan";
+      if (!state.visualEffects.trim()) state.visualEffects = "Yumshoq soyalar, hover ko'tarilish va silliq o'tishlar";
+      if (!state.pageFormat.trim()) state.pageFormat = "Single-page landing (Yagona uzun sahifa)";
+      if (!state.heroStyle.trim()) state.heroStyle = "Aniq sarlavha, qisqa qiymat taklifi va asosiy CTA tugma";
+      if (!state.navLayout.trim()) state.navLayout = "Yuqori navigatsiya paneli, bo'limlar havolalari va tezkor harakat tugmasi";
+      if (state.selectedSections.length === 0) {
+        state.selectedSections = ["Hero (Bosh ekran)", "Imkoniyatlar / Afzalliklar", "Savol-javob (FAQ)", "Aloqa / Buyurtma / Bron formasi", "Footer (Pastki qism)"];
+      }
+      if (state.selectedFeatures.length === 0) {
+        state.selectedFeatures = ["Qidiruv va ko'p mezonli filtrlash", "Silliq animatsiyalar va mikro-interaksiyalar"];
+      }
+      if (!state.dataStoragePref.trim()) state.dataStoragePref = "localStorage da foydalanuvchi tanlovlarini saqlash + namuna ma'lumotlar";
+      if (!state.targetSiteLang.trim()) state.targetSiteLang = "O'zbekcha (tabiiy, ravon va tushunarli)";
+      if (!state.copyTone.trim()) state.copyTone = "Do'stona, aniq va harakatga undovchi";
+      if (!state.mediaStyle.trim()) state.mediaStyle = "Toza SVG ikonkalar va zamonaviy vizual kartochkalar";
+      if (!state.techStack.trim()) state.techStack = "Pure HTML5 + Tailwind/CSS3 + Vanilla JS (1 fayl)";
+      if (state.selectedConstraints.length === 0) {
+        state.selectedConstraints = ["Mobile-first responsiv dizayn", "Accessibility (klaviatura va kontrast)", "SEO asoslari va semantik teglar"];
+      }
+
+      saveStateToStorage();
+      syncInputsFromState();
+      renderAllDynamicSections();
+      updateAdvisorAndProgress();
+      generatePrompt();
+      showStatus(UI_STRINGS[state.uiLang].statusDefaults, "info");
+    }
+
+    // =========================================================================
+    // 5. STRUCTURED PROMPT GENERATION, BREAKDOWN & ACTIONS
+    // =========================================================================
+    function renderPromptBreakdown() {
+      const bar = document.getElementById("prompt-breakdown-bar");
+      const labels =
+        state.promptLang === "en"
+          ? ["1. Brand & Identity", "2. Visual & Palette", "3. Page Structure", "4. Interactive & Data", "5. Content, Media & Tech"]
+          : state.promptLang === "ru"
+          ? ["1. Бренд", "2. Визуал и цвета", "3. Структура", "4. Интерактив", "5. Контент и стек"]
+          : ["1. Brend & Identifikatsiya", "2. Vizual & Ranglar", "3. Sahifa Tuzilmasi", "4. Interaktiv & Saqlash", "5. Kontent, Media & Texnik"];
+
+      bar.innerHTML = "";
+      labels.forEach((lbl) => {
+        const badge = document.createElement("span");
+        badge.className = "px-2 py-0.5 rounded-md font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20";
+        badge.textContent = lbl;
+        bar.appendChild(badge);
+      });
+    }
+
+    function generatePrompt() {
+      const name = state.siteName.trim() || "AI tomonidan taklif etiladigan sayt nomi";
+      const tagline = state.brandTagline.trim() || "Loyiha maqsadiga mos qisqa shior";
+      const type = state.siteType.trim() || "Eng mos sayt formati tanlansin";
+      const story = state.brandStory.trim() || "Brend missiyasi va qiymati aniq yoritilsin";
+      const audience = state.targetAudience.trim() || "Keng foydalanuvchilar auditoriyasi";
+      const personality = state.brandPersonality.trim() || "Zamonaviy, samimiy va ishonchli";
+
+      const style = state.designStyle.trim() || "Zamonaviy va toza dizayn";
+      const themeMode = state.themeMode.trim() || "Dark va Light rejim";
+      const typography = state.typographyFeel.trim() || "Zamonaviy sans-serif tipografiya";
+      const effects = state.visualEffects.trim() || "Silliq mikro-animatsiyalar va yumshoq soyalar";
+
+      const pageFormat = state.pageFormat.trim() || "Single-page landing";
+      const heroStyle = state.heroStyle.trim() || "Kuchli sarlavha, tavsif va aniq CTA tugma";
+      const navLayout = state.navLayout.trim() || "Qulay navigatsiya menyusi";
+      const sectionsText = state.selectedSections.length > 0 ? state.selectedSections.join(", ") : "Hero, Afzalliklar, Asosiy kontent, Aloqa, Footer";
+
+      const featuresText = state.selectedFeatures.length > 0 ? state.selectedFeatures.join(", ") : "Interaktiv boshqaruv elementlari";
+      const storageText = state.dataStoragePref.trim() || "localStorage va namuna ma'lumotlar";
+
+      const targetLang = state.targetSiteLang.trim() || "O'zbekcha";
+      const copyTone = state.copyTone.trim() || "Aniq, ravon va foydalanuvchiga yaqin";
+      const mediaStyle = state.mediaStyle.trim() || "SVG ikonkalar va zamonaviy vizual bloklar";
+      const techStack = state.techStack.trim() || "HTML5 + Tailwind/CSS3 + Vanilla JS";
+      const constraintsText = state.selectedConstraints.length > 0 ? state.selectedConstraints.join(", ") : "Responsivlik va toza kod";
+      const extra = state.extraNotes.trim() || "Qo'shimcha maxsus cheklov yo'q.";
+
+      let outputPrompt = "";
+
+      if (state.promptLang === "uz") {
+        outputPrompt = [
+          `Sen tajribali Senior UI/UX dizayner va Frontend muhandisisan. Quyidagi 5 ta chuqur kategoriyadagi barcha talablarga asoslanib, mukammal, to'liq ishlaydigan va zamonaviy sayt yarat:`,
+          ``,
+          `### 1. BREND VA IDENTIFIKATSIYA`,
+          `- Sayt nomi: ${name}`,
+          `- Shior / Tagline: ${tagline}`,
+          `- Sayt turi va vazifasi: ${type}`,
+          `- Brend tarixi va missiyasi: ${story}`,
+          `- Maqsadli auditoriya (yosh va muhit): ${audience}`,
+          `- Brend xarakteri / shaxsiyati: ${personality}`,
+          ``,
+          `### 2. VIZUAL USLUB, RANGLAR, SHRIFT VA EFFEKTLAR`,
+          `- Umumiy dizayn uslubi: ${style}`,
+          `- Rejim afzalligi: ${themeMode}`,
+          `- Asosiy rang (Primary): ${state.colorPrimary.toUpperCase()}`,
+          `- Urg'u rang (Accent): ${state.colorAccent.toUpperCase()}`,
+          `- Fon rangi (Background): ${state.colorBg.toUpperCase()}`,
+          `- Tipografiya / shrift uslubi: ${typography}`,
+          `- Vizual effektlar va harakatlar: ${effects}`,
+          ``,
+          `### 3. SAHIFA TUZILMASI, HERO, NAVIGATSIYA VA BO'LIMLAR`,
+          `- Sayt formati: ${pageFormat}`,
+          `- Hero (Bosh ekran) uslubi va CTA: ${heroStyle}`,
+          `- Navigatsiya menyusi va bandlari: ${navLayout}`,
+          `- Tanlangan bo'limlar/sahifalar: ${sectionsText}`,
+          ``,
+          `### 4. INTERAKTIV FUNKSIYALAR VA MA'LUMOTLARNI SAQLASH`,
+          `- Kerakli funksiyalar: ${featuresText}`,
+          `- Ma'lumotlarni saqlash va test ma'lumotlar: ${storageText}`,
+          ``,
+          `### 5. KONTENT, MEDIA VA TEXNIK TALABLAR`,
+          `- Yaratiladigan sayt tili: ${targetLang}`,
+          `- Matnlar ohangi (Copywriting tone): ${copyTone}`,
+          `- Rasm / illyustratsiya / ikonka uslubi: ${mediaStyle}`,
+          `- Texnik stek / platforma: ${techStack}`,
+          `- Texnik cheklovlar va sifat talablari: ${constraintsText}`,
+          `- Qo'shimcha eslatmalar: ${extra}`,
+          ``,
+          `### BAJARISH QOIDALARI`,
+          `1. Sayt matnlarini ko'rsatilgan til (${targetLang}) va ohangda (${copyTone}) tabiiy hamda ravon yoz.`,
+          `2. Barcha tugmalar, filtrlar, formalar va interaktiv elementlar real ishlaydigan holatda bo'lsin.`,
+          `3. Mobil, planshet va desktop ekranlarda buzilmaydigan responsiv dizayn ta'minlansin.`
+        ].join("\n");
+      } else if (state.promptLang === "en") {
+        outputPrompt = [
+          `Act as a senior UI/UX designer and frontend engineer. Build a polished, complete, and functional website following all 5 detailed specification categories below:`,
+          ``,
+          `### 1. BRAND & IDENTITY`,
+          `- Website Name: ${name}`,
+          `- Tagline / Slogan: ${tagline}`,
+          `- Website Type & Purpose: ${type}`,
+          `- Brand Story & Mission: ${story}`,
+          `- Target Audience (age & vibe): ${audience}`,
+          `- Brand Personality: ${personality}`,
+          ``,
+          `### 2. VISUAL STYLE, COLORS, TYPOGRAPHY & EFFECTS`,
+          `- Overall Design Style: ${style}`,
+          `- Theme Mode Preference: ${themeMode}`,
+          `- Primary Color: ${state.colorPrimary.toUpperCase()}`,
+          `- Accent Color: ${state.colorAccent.toUpperCase()}`,
+          `- Background Color: ${state.colorBg.toUpperCase()}`,
+          `- Typography / Font Feel: ${typography}`,
+          `- Visual Effects & Animations: ${effects}`,
+          ``,
+          `### 3. PAGE STRUCTURE, HERO, NAVIGATION & SECTIONS`,
+          `- Page Format: ${pageFormat}`,
+          `- Hero Section Style & CTA: ${heroStyle}`,
+          `- Navigation Bar Items & Layout: ${navLayout}`,
+          `- Selected Sections / Pages: ${sectionsText}`,
+          ``,
+          `### 4. INTERACTIVE FEATURES & DATA STORAGE`,
+          `- Desired Interactive Features: ${featuresText}`,
+          `- Data Storage & Mock Data: ${storageText}`,
+          ``,
+          `### 5. CONTENT, MEDIA & TECHNICAL PREFERENCES`,
+          `- Target Website Language: ${targetLang}`,
+          `- Tone of Copy: ${copyTone}`,
+          `- Image / Illustration / Icon Style: ${mediaStyle}`,
+          `- Technical Stack: ${techStack}`,
+          `- Technical Constraints & Standards: ${constraintsText}`,
+          `- Additional Notes: ${extra}`,
+          ``,
+          `### EXECUTION RULES`,
+          `- Write all visible website copy in the target language (${targetLang}) matching the requested tone (${copyTone}).`,
+          `- Make all interactive controls, filters, modals, and forms genuinely functional.`,
+          `- Ensure mobile-first responsiveness and clean accessibility across viewports.`
+        ].join("\n");
+      } else {
+        outputPrompt = [
+          `Выступи в роли опытного UI/UX-дизайнера и senior frontend-разработчика. Создай продуманный, функциональный и адаптивный сайт по всем 5 категориям спецификации ниже:`,
+          ``,
+          `### 1. БРЕНД И ИДЕНТИЧНОСТЬ`,
+          `- Название сайта: ${name}`,
+          `- Слоган / Tagline: ${tagline}`,
+          `- Тип сайта и цель: ${type}`,
+          `- История бренда и миссия: ${story}`,
+          `- Целевая аудитория (возраст и вайб): ${audience}`,
+          `- Характер бренда: ${personality}`,
+          ``,
+          `### 2. ВИЗУАЛЬНЫЙ СТИЛЬ, ЦВЕТА, ШРИФТЫ И ЭФФЕКТЫ`,
+          `- Общий стиль дизайна: ${style}`,
+          `- Предпочтение по теме: ${themeMode}`,
+          `- Основной цвет (Primary): ${state.colorPrimary.toUpperCase()}`,
+          `- Акцентный цвет (Accent): ${state.colorAccent.toUpperCase()}`,
+          `- Цвет фона (Background): ${state.colorBg.toUpperCase()}`,
+          `- Типографика / шрифты: ${typography}`,
+          `- Визуальные эффекты и анимации: ${effects}`,
+          ``,
+          `### 3. СТРУКТУРА СТРАНИЦ, HERO, НАВИГАЦИЯ И РАЗДЕЛЫ`,
+          `- Формат сайта: ${pageFormat}`,
+          `- Стиль Hero-блока и CTA: ${heroStyle}`,
+          `- Навигация и пункты меню: ${navLayout}`,
+          `- Выбранные разделы / страницы: ${sectionsText}`,
+          ``,
+          `### 4. ИНТЕРАКТИВНЫЕ ФУНКЦИИ И ХРАНЕНИЕ ДАННЫХ`,
+          `- Интерактивные функции: ${featuresText}`,
+          `- Хранение данных и мок-данные: ${storageText}`,
+          ``,
+          `### 5. КОНТЕНТ, МЕДИА И ТЕХНИЧЕСКИЕ ТРЕБОВАНИЯ`,
+          `- Язык создаваемого сайта: ${targetLang}`,
+          `- Тон текстов: ${copyTone}`,
+          `- Стиль изображений / иконок / иллюстраций: ${mediaStyle}`,
+          `- Технический стек: ${techStack}`,
+          `- Технические ограничения и стандарты: ${constraintsText}`,
+          `- Дополнительные заметки: ${extra}`,
+          ``,
+          `### ПРАВИЛА ВЫПОЛНЕНИЯ`,
+          `- Оформи тексты сайта на указанном языке (${targetLang}) и в выбранном тоне (${copyTone}).`,
+          `- Сделай фильтры, формы, модальные окна и переключатели рабочими.`,
+          `- Обеспечь адаптивность на мобильных устройствах, планшетах и десктопах.`
+        ].join("\n");
+      }
+
+      document.getElementById("prompt-output").value = outputPrompt;
+      renderPromptBreakdown();
+      showStatus(UI_STRINGS[state.uiLang].statusGenerated, "success");
+    }
+
+    function fillSampleData() {
+      state.siteName = "Samarqand Roastery";
+      state.brandTagline = "Qadimiy Samarqand nafasi va yangi qovurilgan qahva";
+      state.siteType = "E-commerce / Onlayn do'kon";
+      state.brandStory = "Har hafta kichik partiyalarda qovuriladigan maxsus qahva donlarini to'g'ridan-to'g'ri qahvaxonalar va uylarga yetkazish.";
+      state.targetAudience = "20–45 yoshdagi qahva ixlosmandlari, ofis jamoalari va kichik qahvaxonalar";
+      state.brandPersonality = "Issiq, samimiy, hunarmandona va ishonchli";
+
+      state.designStyle = "Luxury / Premium ( nafis, sokin, yuqori daraja)";
+      state.themeMode = "Dark va Light almashtirgich bilan";
+      state.colorPrimary = "#b45309";
+      state.colorAccent = "#f59e0b";
+      state.colorBg = "#1c1917";
+      state.typographyFeel = "Zamonaviy sans-serif sarlavhalar + aniq o'qiladigan matn";
+      state.visualEffects = "Yumshoq iliq glow, kartochkalarda hover ko'tarilish va silliq modal o'tishlar";
+
+      state.pageFormat = "Single-page landing (Yagona uzun sahifa)";
+      state.heroStyle = "Katta sarlavha + qovurish jadvali badge'i + 'Katalogni ko'rish' CTA";
+      state.navLayout = "Sticky navbar — Katalog, Qovurish usuli, Sharhlar, Savatcha";
+      state.selectedSections = [
+        "Hero (Bosh ekran)",
+        "Imkoniyatlar / Afzalliklar",
+        "Katalog / Mahsulotlar / Xizmatlar",
+        "Biz haqimizda / Brend tarixi",
+        "Mijozlar fikrlari (Reviews)",
+        "Savol-javob (FAQ)",
+        "Aloqa / Buyurtma / Bron formasi",
+        "Footer (Pastki qism)"
+      ];
+
+      state.selectedFeatures = [
+        "Qidiruv va ko'p mezonli filtrlash",
+        "Savatcha (Cart) / Tanlanganlar (Wishlist / Favorites)",
+        "Formalar, bron qilish (Booking) yoki Auth UI",
+        "Mavzu almashtirgich (Dark / Light mode)",
+        "Silliq animatsiyalar va mikro-interaksiyalar"
+      ];
+      state.dataStoragePref = "localStorage da savatcha, tanlangan qahvalar va buyurtma tarixini saqlash + 6 ta tayyor mahsulot";
+
+      state.targetSiteLang = "O'zbekcha (tabiiy va ravon)";
+      state.copyTone = "Issiq, samimiy, ishtaha ochuvchi va aniq";
+      state.mediaStyle = "Minimalist SVG ikonkalar + qahva navlari uchun batafsil kartochkalar";
+      state.techStack = "Pure HTML5 + Tailwind/CSS3 + Vanilla JS (1 fayl)";
+      state.selectedConstraints = [
+        "Mobile-first responsiv dizayn",
+        "Accessibility (klaviatura va kontrast)",
+        "SEO asoslari va semantik teglar",
+        "alert() / confirm() ishlatmaslik"
+      ];
+      state.extraNotes = "Har bir mahsulotda qovurish darajasi (Light/Medium/Dark) va ta'm notalari ko'rsatilsin.";
+
+      saveStateToStorage();
+      syncInputsFromState();
+      renderAllDynamicSections();
+      updateAdvisorAndProgress();
+      generatePrompt();
+      showStatus(UI_STRINGS[state.uiLang].statusSample, "info");
+    }
+
+    function resetAllFields() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {}
+
+      state.siteName = "";
+      state.brandTagline = "";
+      state.siteType = "";
+      state.brandStory = "";
+      state.targetAudience = "";
+      state.brandPersonality = "";
+      state.designStyle = "";
+      state.themeMode = "";
+      state.colorPrimary = "#4f46e5";
+      state.colorAccent = "#06b6d4";
+      state.colorBg = "#0f172a";
+      state.typographyFeel = "";
+      state.visualEffects = "";
+      state.pageFormat = "";
+      state.heroStyle = "";
+      state.navLayout = "";
+      state.selectedSections = [];
+      state.selectedFeatures = [];
+      state.dataStoragePref = "";
+      state.targetSiteLang = "";
+      state.copyTone = "";
+      state.mediaStyle = "";
+      state.techStack = "";
+      state.selectedConstraints = [];
+      state.extraNotes = "";
+      state.activeStep = 1;
+
+      syncInputsFromState();
+      renderAllDynamicSections();
+      document.getElementById("prompt-output").value = "";
+      document.getElementById("prompt-breakdown-bar").innerHTML = "";
+      updateAdvisorAndProgress();
+      showStatus(UI_STRINGS[state.uiLang].statusReset, "info");
+    }
+
+    function syncInputsFromState() {
+      document.getElementById("site-name").value = state.siteName;
+      document.getElementById("brand-tagline").value = state.brandTagline;
+      document.getElementById("brand-story").value = state.brandStory;
+      document.getElementById("target-audience").value = state.targetAudience;
+      document.getElementById("brand-personality").value = state.brandPersonality;
+      document.getElementById("typography-feel").value = state.typographyFeel;
+      document.getElementById("visual-effects").value = state.visualEffects;
+      document.getElementById("hero-style").value = state.heroStyle;
+      document.getElementById("nav-layout").value = state.navLayout;
+      document.getElementById("data-storage-pref").value = state.dataStoragePref;
+      document.getElementById("target-site-lang").value = state.targetSiteLang;
+      document.getElementById("copy-tone").value = state.copyTone;
+      document.getElementById("media-style").value = state.mediaStyle;
+      document.getElementById("extra-notes").value = state.extraNotes;
+      syncColorInputsAndPreview();
+    }
+
+    function renderAllDynamicSections() {
+      renderStepTabs();
+      renderOptionGrid("site-type-grid", SITE_TYPES, "siteType", 1);
+      renderOptionGrid("design-style-grid", DESIGN_STYLES, "designStyle", 2);
+      renderOptionGrid("theme-mode-grid", THEME_MODES, "themeMode", 2);
+      renderOptionGrid("page-format-grid", PAGE_FORMATS, "pageFormat", 3);
+      renderOptionGrid("tech-stack-grid", TECH_STACKS, "techStack", 5);
+      renderColorPalettes();
+      renderMultiSelectChips("sections-chips", DEFAULT_SECTIONS, "selectedSections", 3);
+      renderMultiSelectChips("features-chips", FEATURES_LIST, "selectedFeatures", 4);
+      renderMultiSelectChips("constraints-chips", CONSTRAINTS_LIST, "selectedConstraints", 5);
+    }
+
+    function copyPromptToClipboard() {
+      const textarea = document.getElementById("prompt-output");
+      if (!textarea.value.trim()) {
+        generatePrompt();
+      }
+
+      textarea.focus();
+      textarea.select();
+
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (err) {
+        copied = false;
+      }
+
+      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textarea.value).catch(() => {});
+        copied = true;
+      }
+
+      if (copied) {
+        const copyLabel = document.getElementById("ui-btn-copy");
+        const iconCopy = document.getElementById("icon-copy");
+        const iconCheck = document.getElementById("icon-check");
+        const prevText = copyLabel.textContent;
+
+        copyLabel.textContent = UI_STRINGS[state.uiLang].btnCopied;
+        iconCopy.classList.add("hidden");
+        iconCheck.classList.remove("hidden");
+        showStatus(UI_STRINGS[state.uiLang].statusCopied, "success");
+
+        setTimeout(() => {
+          copyLabel.textContent = prevText;
+          iconCopy.classList.remove("hidden");
+          iconCheck.classList.add("hidden");
+        }, 2000);
+      }
+    }
+
+    function showStatus(message, type = "info") {
+      const banner = document.getElementById("status-banner");
+      const colorClass =
+        type === "success"
+          ? "text-emerald-600 dark:text-emerald-400"
+          : "text-indigo-600 dark:text-indigo-400";
+      banner.className = `text-xs font-medium min-h-[20px] flex items-center gap-1.5 ${colorClass}`;
+      banner.textContent = message;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    function bindInputField(elementId, stateKey, stepNum, alsoSyncColors = false) {
+      document.getElementById(elementId).addEventListener("input", (e) => {
+        state[stateKey] = e.target.value;
+        state.activeStep = stepNum;
+        saveStateToStorage();
+        if (alsoSyncColors) syncColorInputsAndPreview();
+        updateAdvisorAndProgress();
+      });
+    }
+
+    function bindEvents() {
+      document.getElementById("theme-toggle-btn").addEventListener("click", toggleTheme);
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.uiLang = btn.dataset.lang;
+          saveStateToStorage();
+          applyUILanguage();
+        });
+      });
+
+      document.querySelectorAll(".prompt-lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.promptLang = btn.dataset.promptLang;
+          saveStateToStorage();
+          applyUILanguage();
+          if (document.getElementById("prompt-output").value.trim()) {
+            generatePrompt();
+          }
+        });
+      });
+
+      bindInputField("site-name", "siteName", 1, true);
+      bindInputField("brand-tagline", "brandTagline", 1);
+      bindInputField("brand-story", "brandStory", 1);
+      bindInputField("target-audience", "targetAudience", 1);
+      bindInputField("brand-personality", "brandPersonality", 1);
+      bindInputField("typography-feel", "typographyFeel", 2);
+      bindInputField("visual-effects", "visualEffects", 2);
+      bindInputField("hero-style", "heroStyle", 3);
+      bindInputField("nav-layout", "navLayout", 3);
+      bindInputField("data-storage-pref", "dataStoragePref", 4);
+      bindInputField("target-site-lang", "targetSiteLang", 5);
+      bindInputField("copy-tone", "copyTone", 5);
+      bindInputField("media-style", "mediaStyle", 5);
+      bindInputField("extra-notes", "extraNotes", 5);
+
+      ["color-primary", "color-accent", "color-bg"].forEach((id, idx) => {
+        const key = idx === 0 ? "colorPrimary" : idx === 1 ? "colorAccent" : "colorBg";
+        document.getElementById(id).addEventListener("input", (e) => {
+          state[key] = e.target.value;
+          state.activeStep = 2;
+          saveStateToStorage();
+          syncColorInputsAndPreview();
+          renderColorPalettes();
+          updateAdvisorAndProgress();
+        });
+      });
+
+      const addCustomSection = () => {
+        const input = document.getElementById("custom-section-input");
+        const val = input.value.trim();
+        if (!val) return;
+        if (!state.selectedSections.includes(val)) {
+          state.selectedSections.push(val);
+        }
+        input.value = "";
+        state.activeStep = 3;
+        saveStateToStorage();
+        renderMultiSelectChips("sections-chips", DEFAULT_SECTIONS, "selectedSections", 3);
+        updateAdvisorAndProgress();
+        showStatus(`${UI_STRINGS[state.uiLang].statusSectionAdded} ${val}`, "info");
+      };
+
+      document.getElementById("add-custom-section-btn").addEventListener("click", addCustomSection);
+      document.getElementById("custom-section-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addCustomSection();
+        }
+      });
+
+      document.getElementById("smart-defaults-btn").addEventListener("click", applySmartDefaults);
+      document.getElementById("fill-sample-btn").addEventListener("click", fillSampleData);
+      document.getElementById("reset-form-btn").addEventListener("click", resetAllFields);
+      document.getElementById("copy-prompt-btn").addEventListener("click", copyPromptToClipboard);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      loadStateFromStorage();
+      syncInputsFromState();
+      bindEvents();
+      renderAllDynamicSections();
+      applyUILanguage();
+    });
+  </script>
+</body>
+</html
